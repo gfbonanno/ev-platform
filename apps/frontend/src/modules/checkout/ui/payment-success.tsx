@@ -1,4 +1,4 @@
-import { SiteHeader } from "@/modules/site";
+import { PageMain, SiteHeader } from "@/modules/site";
 import { ButtonLink, Eyebrow } from "@/shared/ui";
 
 /**
@@ -9,7 +9,7 @@ export function PaymentSuccess() {
   return (
     <div className="bg-dawn flex flex-1 flex-col">
       <SiteHeader />
-      <main className="flex flex-1 items-center justify-center px-6 py-12">
+      <PageMain className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="flex max-w-[560px] flex-col items-center gap-5 rounded-lg bg-surface-000 p-12 text-center shadow-lift">
           <span
             aria-hidden="true"
@@ -25,7 +25,7 @@ export function PaymentSuccess() {
           </p>
           <ButtonLink href="/">Volver al inicio</ButtonLink>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

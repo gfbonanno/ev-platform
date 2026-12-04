@@ -152,6 +152,17 @@
     );
 }
 
+/* A visible focus ring for every link and control used with the keyboard. */
+:focus-visible {
+  outline: 3px solid var(--color-accent-600);
+  outline-offset: 3px;
+}
+
+/* The skip link target: focus moves here, but it needs no ring. */
+main:focus {
+  outline: none;
+}
+
 body {
   background: var(--color-surface-000);
   color: var(--color-ink);

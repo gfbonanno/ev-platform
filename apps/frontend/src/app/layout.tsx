@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
-import { buildRootMetadata, loadSiteConfig, SiteFooter } from "@/modules/site";
+import {
+  buildRootMetadata,
+  loadSiteConfig,
+  SiteFooter,
+  SkipLink,
+} from "@/modules/site";
 import "./globals.css";
 
 // next/font downloads the fonts at build time and serves them from our own
@@ -29,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fraunces.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <SkipLink />
         <div className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />
       </body>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { PageMain } from "@/modules/site";
 import {
   Badge,
   Button,
@@ -57,7 +58,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 
 export default function DesignSystemPage() {
   return (
-    <main>
+    <PageMain>
       <Container className="flex flex-col gap-4 pt-16">
         <Eyebrow>Granada + Lavanda</Eyebrow>
         <h1 className="text-display">Sistema de diseño</h1>
@@ -142,6 +143,6 @@ export default function DesignSystemPage() {
           </Container>
         </Section>
       ))}
-    </main>
+    </PageMain>
   );
 }

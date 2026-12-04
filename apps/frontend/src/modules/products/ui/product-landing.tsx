@@ -1,4 +1,4 @@
-import { SiteHeader } from "@/modules/site";
+import { PageMain, SiteHeader } from "@/modules/site";
 import { ButtonLink } from "@/shared/ui";
 import type { Product } from "../domain/product";
 import { AudienceSection } from "./sections/audience-section";
@@ -34,7 +34,7 @@ export function ProductLanding({ product }: ProductLandingProps) {
           }
         />
       </div>
-      <main className="flex-1">
+      <PageMain className="flex-1">
         <ProductHero
           name={product.name}
           badge={product.badge}
@@ -49,7 +49,7 @@ export function ProductLanding({ product }: ProductLandingProps) {
           priceNote={product.priceNote}
           purchase={product.purchase}
         />
-      </main>
+      </PageMain>
     </div>
   );
 }
