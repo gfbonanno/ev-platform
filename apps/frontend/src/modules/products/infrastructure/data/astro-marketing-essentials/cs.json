@@ -1,0 +1,60 @@
+{
+  "slug": "astro-marketing-essentials",
+  "name": "Astro Marketing: základy",
+  "badge": "Online kurz · Začněte kdykoli",
+  "lead": "Naučte se číst horoskop své značky a svého ideálního zákazníka, abyste u každé kampaně zvolili sdělení, kanál i správný okamžik, a to vlastním tempem.",
+  "price": null,
+  "priceNote": "jednorázová platba",
+  "audience": {
+    "heading": {
+      "before": "Pokud spouštíte kampaně a nevíte ",
+      "emphasis": "kdy ani komu",
+      "after": ", je to pro vás."
+    },
+    "items": [
+      "Podnikatelky a osobní značky, které spouštějí bez jasného kalendáře.",
+      "Marketingové týmy, které hledají jiný úhel pro svou komunikaci.",
+      "Každý, kdo chce astrologii využít jako nástroj, ne jako předpověď."
+    ]
+  },
+  "curriculum": [
+    {
+      "label": "Modul 1",
+      "title": "Horoskop vaší značky",
+      "description": "Archetyp, tón a hodnotová nabídka."
+    },
+    {
+      "label": "Modul 2",
+      "title": "Váš ideální zákazník",
+      "description": "Motivace, námitky a sdělení, která oslovují."
+    },
+    {
+      "label": "Modul 3",
+      "title": "Správný okamžik ke spuštění",
+      "description": "Jak číst kalendář a vybírat data se záměrem."
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "[Skutečná recenze: co se v jejím podnikání změnilo, v jedné nebo dvou větách]",
+      "author": "[Jméno A.]",
+      "role": "Studentka kurzu",
+      "rating": 5
+    },
+    {
+      "quote": "[Skutečná recenze: co se v jejím podnikání změnilo, v jedné nebo dvou větách]",
+      "author": "[Jméno A.]",
+      "role": "Studentka kurzu",
+      "rating": 5
+    }
+  ],
+  "purchase": {
+    "includes": [
+      "[Počet] video modulů",
+      "Šablony ke stažení",
+      "Kalendář spuštění",
+      "[Doživotní přístup]"
+    ],
+    "guarantee": "Bezpečná platba přes Stripe · [Zásady záruky]"
+  }
+}

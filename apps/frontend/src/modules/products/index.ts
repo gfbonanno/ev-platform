@@ -1,3 +1,4 @@
+import type { Locale } from "@/modules/i18n";
 import { getProduct, listProductSlugs } from "./application/get-product";
 import type { Product } from "./domain/product";
 import { staticProductRepository } from "./infrastructure/static-product-repository";
@@ -21,8 +22,11 @@ export {
  */
 const repository = staticProductRepository;
 
-export function findProduct(slug: string): Promise<Product | null> {
-  return getProduct(repository, slug);
+export function findProduct(
+  slug: string,
+  locale: Locale,
+): Promise<Product | null> {
+  return getProduct(repository, slug, locale);
 }
 
 export function findProductSlugs(): Promise<string[]> {
