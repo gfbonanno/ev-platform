@@ -18,6 +18,8 @@ export type Testimonial = {
   quote: string;
   author: string;
   role: string;
+  /** Stars from 1 to 5. */
+  rating: number;
 };
 
 /** Everything a product landing page shows. */

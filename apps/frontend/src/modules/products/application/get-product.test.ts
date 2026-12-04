@@ -15,7 +15,7 @@ const product: Product = {
     items: ["Para ti"],
   },
   curriculum: [{ label: "Módulo 1", title: "Inicio", description: "Base." }],
-  testimonials: [{ quote: "Muy bien.", author: "Ana", role: "Alumna" }],
+  testimonials: [{ quote: "Muy bien.", author: "Ana", role: "Alumna", rating: 5 }],
   purchase: { includes: ["Vídeos"], guarantee: "Garantía" },
 };
 

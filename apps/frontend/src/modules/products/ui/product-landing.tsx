@@ -4,6 +4,7 @@ import type { Product } from "../domain/product";
 import { AudienceSection } from "./sections/audience-section";
 import { CurriculumSection } from "./sections/curriculum-section";
 import { ProductHero } from "./sections/product-hero";
+import { TestimonialsSection } from "./sections/testimonials-section";
 
 export type ProductLandingProps = {
   product: Product;
@@ -34,6 +35,7 @@ export function ProductLanding({ product }: ProductLandingProps) {
         />
         <AudienceSection audience={product.audience} />
         <CurriculumSection curriculum={product.curriculum} />
+        <TestimonialsSection testimonials={product.testimonials} />
       </main>
     </div>
   );
