@@ -36,14 +36,14 @@ const pages: [string, () => Promise<ReactElement>][] = [
     "course landing",
     () =>
       CoursePage({
-        params: Promise.resolve({ lang: "en", slug: "astro-marketing-esencial" }),
+        params: Promise.resolve({ lang: "en", slug: "astro-marketing-essentials" }),
       }),
   ],
   [
     "Czech course landing",
     () =>
       CoursePage({
-        params: Promise.resolve({ lang: "cs", slug: "astro-marketing-esencial" }),
+        params: Promise.resolve({ lang: "cs", slug: "astro-marketing-essentials" }),
       }),
   ],
   ["thank-you", () => ThankYouPage({ params: Promise.resolve({ lang: "en" }) })],

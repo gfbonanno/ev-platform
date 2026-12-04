@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getDictionary } from "@/modules/i18n";
+import { getDictionary, type Locale } from "@/modules/i18n";
 import {
   findProduct,
   findProductSlugs,
@@ -29,25 +29,26 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
-/** The product for the route, or the 404 page when the slug is unknown. */
-async function loadProduct(
+/**
+ * The locale and the product of the route, in that language, or the 404
+ * page when the language or the slug is unknown.
+ */
+async function loadRoute(
   params: CoursePageProps["params"],
-): Promise<Product> {
+): Promise<{ locale: Locale; product: Product }> {
+  const locale = await localeFromParams(params);
   const { slug } = await params;
-  const product = await findProduct(slug);
+  const product = await findProduct(slug, locale);
   if (product === null) {
     notFound();
   }
-  return product;
+  return { locale, product };
 }
 
 export async function generateMetadata({
   params,
 }: CoursePageProps): Promise<Metadata> {
-  const [locale, product] = await Promise.all([
-    localeFromParams(params),
-    loadProduct(params),
-  ]);
+  const { locale, product } = await loadRoute(params);
   return buildPageMetadata(loadSiteConfig(), {
     locale,
     title: product.name,
@@ -57,10 +58,7 @@ export async function generateMetadata({
 }
 
 export default async function CoursePage({ params }: CoursePageProps) {
-  const [locale, product] = await Promise.all([
-    localeFromParams(params),
-    loadProduct(params),
-  ]);
+  const { locale, product } = await loadRoute(params);
   return (
     <ProductLanding
       product={product}

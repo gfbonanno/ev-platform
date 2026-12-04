@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
-  usePathname: () => "/en/courses/astro-marketing-esencial/",
+  usePathname: () => "/en/courses/astro-marketing-essentials/",
 }));
 
 const paramsFor = (lang: string, slug: string) => ({
@@ -18,23 +18,23 @@ const paramsFor = (lang: string, slug: string) => ({
 describe("Course page", () => {
   it("builds one page per product at build time", async () => {
     await expect(generateStaticParams()).resolves.toEqual([
-      { slug: "astro-marketing-esencial" },
+      { slug: "astro-marketing-essentials" },
     ]);
   });
 
   it("shows the product name as the main heading", async () => {
-    render(await CoursePage(paramsFor("en", "astro-marketing-esencial")));
+    render(await CoursePage(paramsFor("en", "astro-marketing-essentials")));
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Astro Marketing Esencial",
+        name: "Astro Marketing Essentials",
       }),
     ).toBeInTheDocument();
   });
 
   it("uses the texts of the language in the URL", async () => {
-    render(await CoursePage(paramsFor("cs", "astro-marketing-esencial")));
+    render(await CoursePage(paramsFor("cs", "astro-marketing-essentials")));
 
     expect(screen.getByRole("link", { name: "Koupit kurz" })).toBeInTheDocument();
   });
@@ -47,21 +47,21 @@ describe("Course page", () => {
 
   it("returns the not found page for an unknown language", async () => {
     await expect(
-      CoursePage(paramsFor("es", "astro-marketing-esencial")),
+      CoursePage(paramsFor("es", "astro-marketing-essentials")),
     ).rejects.toThrow("NOT_FOUND");
   });
 
   it("sets the canonical URL and the language alternates", async () => {
     const metadata = await generateMetadata(
-      paramsFor("cs", "astro-marketing-esencial"),
+      paramsFor("cs", "astro-marketing-essentials"),
     );
 
-    expect(metadata.title).toBe("Astro Marketing Esencial");
+    expect(metadata.title).toBe("Astro Marketing: základy");
     expect(metadata.alternates).toEqual({
-      canonical: "/cs/courses/astro-marketing-esencial",
+      canonical: "/cs/courses/astro-marketing-essentials",
       languages: {
-        en: "/en/courses/astro-marketing-esencial",
-        cs: "/cs/courses/astro-marketing-esencial",
+        en: "/en/courses/astro-marketing-essentials",
+        cs: "/cs/courses/astro-marketing-essentials",
       },
     });
   });

@@ -12,7 +12,7 @@ export default async function Home({ params }: HomeProps) {
   const locale = await localeFromParams(params);
   const texts = getDictionary(locale).home;
   const products = await Promise.all(
-    (await findProductSlugs()).map((slug) => findProduct(slug)),
+    (await findProductSlugs()).map((slug) => findProduct(slug, locale)),
   );
   return (
     <>

@@ -1,0 +1,60 @@
+{
+  "slug": "astro-marketing-essentials",
+  "name": "Astro Marketing Essentials",
+  "badge": "Online course · Start any time",
+  "lead": "Learn to read the chart of your brand and of your ideal client, so you choose the message, the channel and the moment of each campaign, at your own pace.",
+  "price": null,
+  "priceNote": "one payment",
+  "audience": {
+    "heading": {
+      "before": "If you launch without knowing ",
+      "emphasis": "when or to whom",
+      "after": ", this is for you."
+    },
+    "items": [
+      "Entrepreneurs and personal brands that launch without a clear calendar.",
+      "Marketing teams that look for a different angle for their communication.",
+      "Anyone who wants to use astrology as a tool, not as a prediction."
+    ]
+  },
+  "curriculum": [
+    {
+      "label": "Module 1",
+      "title": "Your brand chart",
+      "description": "Archetype, tone and value proposition."
+    },
+    {
+      "label": "Module 2",
+      "title": "Your ideal client",
+      "description": "Motivations, objections and messages that connect."
+    },
+    {
+      "label": "Module 3",
+      "title": "The moment to launch",
+      "description": "How to read the calendar to choose dates with intention."
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "[Real review: what changed in their business, in one or two sentences]",
+      "author": "[Name A.]",
+      "role": "Course student",
+      "rating": 5
+    },
+    {
+      "quote": "[Real review: what changed in their business, in one or two sentences]",
+      "author": "[Name A.]",
+      "role": "Course student",
+      "rating": 5
+    }
+  ],
+  "purchase": {
+    "includes": [
+      "[No.] video modules",
+      "Downloadable templates",
+      "Launch calendar",
+      "[Lifetime access]"
+    ],
+    "guarantee": "Secure payment with Stripe · [Guarantee policy]"
+  }
+}
