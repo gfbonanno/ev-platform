@@ -4,39 +4,46 @@ import type { ProductRepository } from "../domain/product-repository";
 import { getProduct, listProductSlugs } from "./get-product";
 
 const product: Product = {
-  slug: "curso-a",
-  name: "Curso A",
-  badge: "Curso online",
-  lead: "Una frase sobre el curso.",
+  slug: "course-a",
+  name: "Course A",
+  badge: "Online course",
+  lead: "One sentence about the course.",
   price: { amount: 100, currency: "EUR" },
-  priceNote: "pago único",
+  priceNote: "one payment",
   audience: {
-    heading: { before: "Si ", emphasis: "quieres", after: " aprender." },
-    items: ["Para ti"],
+    heading: { before: "If you ", emphasis: "want", after: " to learn." },
+    items: ["For you"],
   },
-  curriculum: [{ label: "Módulo 1", title: "Inicio", description: "Base." }],
-  testimonials: [{ quote: "Muy bien.", author: "Ana", role: "Alumna", rating: 5 }],
-  purchase: { includes: ["Vídeos"], guarantee: "Garantía" },
+  curriculum: [{ label: "Module 1", title: "Start", description: "Basics." }],
+  testimonials: [{ quote: "Very good.", author: "Ana", role: "Student", rating: 5 }],
+  purchase: { includes: ["Videos"], guarantee: "Guarantee" },
 };
 
 /** A fake repository: the use case depends on the port, not on real data. */
 const repository: ProductRepository = {
-  findBySlug: async (slug) => (slug === product.slug ? product : null),
+  findBySlug: async (slug, locale) =>
+    slug === product.slug && locale === "en" ? product : null,
   listSlugs: async () => [product.slug],
 };
 
 describe("getProduct", () => {
-  it("returns the product with that slug", async () => {
-    await expect(getProduct(repository, "curso-a")).resolves.toBe(product);
+  it("returns the product with that slug in that language", async () => {
+    await expect(getProduct(repository, "course-a", "en")).resolves.toBe(
+      product,
+    );
+  });
+
+  it("asks the repository for the right language", async () => {
+    await expect(getProduct(repository, "course-a", "cs")).resolves.toBeNull();
   });
 
   it("returns null when no product has that slug", async () => {
-    await expect(getProduct(repository, "no-existe")).resolves.toBeNull();
+    await expect(getProduct(repository, "unknown", "en")).resolves.toBeNull();
   });
 });
 
 describe("listProductSlugs", () => {
   it("returns the slugs of all products", async () => {
-    await expect(listProductSlugs(repository)).resolves.toEqual(["curso-a"]);
+    await expect(listProductSlugs(repository)).resolves.toEqual(["course-a"]);
   });
 });
