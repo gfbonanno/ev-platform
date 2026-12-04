@@ -3,36 +3,41 @@ import type { SiteConfig } from "../domain/site-config";
 import { buildPageMetadata } from "./page-metadata";
 
 const config: SiteConfig = {
-  name: "Marca",
-  description: "Descripción de la marca",
+  name: "Brand",
   url: new URL("https://example.test"),
-  locale: "es_ES",
 };
 
 describe("buildPageMetadata", () => {
   const metadata = buildPageMetadata(config, {
-    title: "Curso A",
-    description: "Sobre el curso A",
-    path: "/cursos/curso-a",
+    locale: "en",
+    title: "Course A",
+    description: "About course A",
+    path: "/courses/course-a",
   });
 
   it("sets the page title and description", () => {
-    expect(metadata.title).toBe("Curso A");
-    expect(metadata.description).toBe("Sobre el curso A");
+    expect(metadata.title).toBe("Course A");
+    expect(metadata.description).toBe("About course A");
   });
 
-  it("sets the canonical URL of the page", () => {
-    expect(metadata.alternates).toEqual({ canonical: "/cursos/curso-a" });
+  it("sets the canonical URL and the URL of each language version", () => {
+    expect(metadata.alternates).toEqual({
+      canonical: "/en/courses/course-a",
+      languages: {
+        en: "/en/courses/course-a",
+        cs: "/cs/courses/course-a",
+      },
+    });
   });
 
   it("sets every Open Graph field, because Next.js replaces the parent ones", () => {
     expect(metadata.openGraph).toEqual({
       type: "website",
-      siteName: "Marca",
-      locale: "es_ES",
-      title: "Curso A",
-      description: "Sobre el curso A",
-      url: "/cursos/curso-a",
+      siteName: "Brand",
+      locale: "en_US",
+      title: "Course A",
+      description: "About course A",
+      url: "/en/courses/course-a",
     });
   });
 });

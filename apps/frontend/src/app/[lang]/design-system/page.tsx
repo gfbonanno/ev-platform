@@ -12,16 +12,16 @@ import {
 } from "@/shared/ui";
 
 export const metadata: Metadata = {
-  title: "Sistema de diseño",
+  title: "Design system",
   robots: { index: false, follow: false },
 };
 
 const colorGroups: { name: string; tokens: string[] }[] = [
-  { name: "Superficies", tokens: ["surface-000", "surface-100", "surface-200"] },
-  { name: "Texto y líneas", tokens: ["ink", "ink-muted", "line", "line-strong"] },
-  { name: "Granada", tokens: ["brand-200", "brand-500", "brand-600", "brand-700"] },
-  { name: "Lavanda", tokens: ["accent-300", "accent-500", "accent-600"] },
-  { name: "Sol y estado", tokens: ["sun-400", "success", "danger"] },
+  { name: "Surfaces", tokens: ["surface-000", "surface-100", "surface-200"] },
+  { name: "Text and lines", tokens: ["ink", "ink-muted", "line", "line-strong"] },
+  { name: "Granada (brand)", tokens: ["brand-200", "brand-500", "brand-600", "brand-700"] },
+  { name: "Lavender (accent)", tokens: ["accent-300", "accent-500", "accent-600"] },
+  { name: "Sun and status", tokens: ["sun-400", "success", "danger"] },
 ];
 
 const textStyles = [
@@ -60,15 +60,15 @@ export default function DesignSystemPage() {
   return (
     <PageMain>
       <Container className="flex flex-col gap-4 pt-16">
-        <Eyebrow>Granada + Lavanda</Eyebrow>
-        <h1 className="text-display">Sistema de diseño</h1>
+        <Eyebrow>Granada + Lavender</Eyebrow>
+        <h1 className="text-display">Design system</h1>
         <p className="text-lead max-w-2xl">
-          Tokens y componentes base de la web. Esta página es interna y no se
-          indexa.
+          Design tokens and base components of the site. This page is internal
+          and hidden from search engines.
         </p>
       </Container>
 
-      <Group title="Colores">
+      <Group title="Colors">
         {colorGroups.map((group) => (
           <div key={group.name} className="flex flex-col gap-3">
             <h3 className="text-h3">{group.name}</h3>
@@ -88,52 +88,52 @@ export default function DesignSystemPage() {
         ))}
       </Group>
 
-      <Group title="Tipografía">
+      <Group title="Typography">
         <ul className="flex flex-col gap-4">
           {textStyles.map((style) => (
             <li key={style.className} className="flex flex-col gap-1">
               <code className="text-caption">{style.className}</code>
               <span className={style.className}>
-                {style.label}: campañas en el momento justo
+                {style.label}: campaigns at the right moment
               </span>
             </li>
           ))}
         </ul>
         <p className="text-h1">
-          Texto con <em className="text-brand-600">énfasis en itálica.</em>
+          Text with <em className="text-brand-600">italic emphasis.</em>
         </p>
       </Group>
 
-      <Group title="Botones">
+      <Group title="Buttons">
         <div className="flex flex-wrap items-center gap-4">
-          <Button>Primario</Button>
-          <Button variant="secondary">Secundario</Button>
+          <Button>Primary</Button>
+          <Button variant="secondary">Secondary</Button>
           <Button variant="ghost">Ghost</Button>
-          <Button size="lg">Grande</Button>
-          <Button disabled>Desactivado</Button>
-          <ButtonLink href="#ds-botones" variant="secondary">
-            Enlace con aspecto de botón
+          <Button size="lg">Large</Button>
+          <Button disabled>Disabled</Button>
+          <ButtonLink href="#ds-buttons" variant="secondary">
+            Link that looks like a button
           </ButtonLink>
         </div>
-        <Button block>Ancho completo</Button>
+        <Button block>Full width</Button>
       </Group>
 
       <Group title="Badges">
         <div className="flex flex-wrap items-center gap-3">
-          <Badge>Por defecto</Badge>
-          <Badge tone="gold">Curso online · Empieza cuando quieras</Badge>
-          <Badge tone="lavender">Lavanda</Badge>
+          <Badge>Default</Badge>
+          <Badge tone="gold">Online course · Start any time</Badge>
+          <Badge tone="lavender">Lavender</Badge>
         </div>
         <div className="flex flex-col gap-2">
-          <Eyebrow>Eyebrow por defecto</Eyebrow>
-          <Eyebrow className="text-brand-600">Eyebrow en granada</Eyebrow>
+          <Eyebrow>Default eyebrow</Eyebrow>
+          <Eyebrow className="text-brand-600">Granada eyebrow</Eyebrow>
         </div>
       </Group>
 
-      <Group title="Fondos de sección">
+      <Group title="Section backgrounds">
         <p className="text-body text-ink-muted">
-          Cada fondo empieza con el color en el que acaba el anterior, así las
-          bandas se funden.
+          Each background starts with the color the previous one ends with, so
+          the bands blend into each other.
         </p>
       </Group>
       {backgrounds.map((background) => (

@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
   output: "export",
   basePath,
   trailingSlash: true,
+  experimental: {
+    // The root layout is under app/[lang], so the 404 page for unknown URLs
+    // is app/global-not-found.tsx with its own <html>.
+    globalNotFound: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,7 +1,14 @@
+import { formatMessage } from "@/modules/i18n";
 import { Card, Container, Eyebrow, Section } from "@/shared/ui";
 import type { Product, Testimonial } from "../../domain/product";
 
-export type TestimonialsSectionProps = Pick<Product, "testimonials">;
+export type TestimonialsSectionProps = Pick<Product, "testimonials"> & {
+  labels: {
+    title: string;
+    /** For example "{rating} of {max} stars". */
+    rating: string;
+  };
+};
 
 const MAX_RATING = 5;
 
@@ -16,11 +23,11 @@ function initialsOf(name: string): string {
     .join("");
 }
 
-function Stars({ rating }: { rating: number }) {
+function Stars({ rating, label }: { rating: number; label: string }) {
   return (
     <div
       role="img"
-      aria-label={`${rating} de ${MAX_RATING} estrellas`}
+      aria-label={formatMessage(label, { rating, max: MAX_RATING })}
       className="text-[15px] tracking-[3px] text-accent-600"
     >
       {"★".repeat(rating)}
@@ -29,10 +36,16 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-function TestimonialCard({ quote, author, role, rating }: Testimonial) {
+function TestimonialCard({
+  testimonial: { quote, author, role, rating },
+  ratingLabel,
+}: {
+  testimonial: Testimonial;
+  ratingLabel: string;
+}) {
   return (
     <Card as="figure" className="m-0">
-      <Stars rating={rating} />
+      <Stars rating={rating} label={ratingLabel} />
       <blockquote className="m-0 font-display text-[22px] leading-8 italic before:content-['“'] after:content-['”']">
         {quote}
       </blockquote>
@@ -53,14 +66,21 @@ function TestimonialCard({ quote, author, role, rating }: Testimonial) {
 }
 
 /** What students say about the product. */
-export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) {
+export function TestimonialsSection({
+  testimonials,
+  labels,
+}: TestimonialsSectionProps) {
   return (
-    <Section background="cream-blush" aria-label="Testimonios">
+    <Section background="cream-blush" aria-label={labels.title}>
       <Container className="flex flex-col gap-8">
-        <Eyebrow>Testimonios</Eyebrow>
+        <Eyebrow>{labels.title}</Eyebrow>
         <div className="grid gap-8 md:grid-cols-2">
           {testimonials.map((testimonial, index) => (
-            <TestimonialCard key={`${index}-${testimonial.author}`} {...testimonial} />
+            <TestimonialCard
+              key={`${index}-${testimonial.author}`}
+              testimonial={testimonial}
+              ratingLabel={labels.rating}
+            />
           ))}
         </div>
       </Container>

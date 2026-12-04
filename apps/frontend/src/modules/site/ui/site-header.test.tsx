@@ -4,27 +4,29 @@ import { SiteHeader } from "./site-header";
 
 describe("SiteHeader", () => {
   it("is the page banner", () => {
-    render(<SiteHeader />);
+    render(<SiteHeader homeHref="/en" />);
 
     expect(screen.getByRole("banner")).toBeInTheDocument();
   });
 
-  it("has a logo that links to the home page", () => {
-    render(<SiteHeader />);
+  it("has a logo that links to the home page of the language", () => {
+    render(<SiteHeader homeHref="/cs" />);
 
     const logo = within(screen.getByRole("banner")).getByRole("link", {
       name: "Emily-Viktoria",
     });
-    expect(logo).toHaveAttribute("href", "/");
+    expect(logo).toHaveAttribute("href", "/cs");
   });
 
   it("shows the action that the page gives it", () => {
-    render(<SiteHeader action={<a href="#comprar">Comprar curso</a>} />);
+    render(
+      <SiteHeader homeHref="/en" action={<a href="#buy">Buy the course</a>} />,
+    );
 
     expect(
       within(screen.getByRole("banner")).getByRole("link", {
-        name: "Comprar curso",
+        name: "Buy the course",
       }),
-    ).toHaveAttribute("href", "#comprar");
+    ).toHaveAttribute("href", "#buy");
   });
 });

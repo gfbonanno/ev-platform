@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "siteDescription": "Marketing with astrology: courses and an agency to launch campaigns at the right moment."
+  },
+  "skipLink": "Skip to content",
+  "footer": {
+    "legal": "Legal notice · Privacy",
+    "language": "Language"
+  },
+  "home": {
+    "eyebrow": "Marketing × Astrology",
+    "lead": "Courses that help you launch campaigns at the right moment.",
+    "courseLink": "See the course"
+  },
+  "product": {
+    "buyCourse": "Buy the course",
+    "heroCta": "I want the course",
+    "audienceEyebrow": "Who it is for",
+    "curriculumEyebrow": "Curriculum",
+    "curriculumTitle": "What you will work on",
+    "testimonials": "Testimonials",
+    "rating": "{rating} of {max} stars",
+    "purchaseEyebrow": "Start today",
+    "includes": "Includes",
+    "pay": "Pay {price}",
+    "pricePlaceholder": "[Price]"
+  },
+  "thankYou": {
+    "metaTitle": "Payment completed",
+    "status": "Payment completed",
+    "heading": "Welcome!",
+    "headingEmphasis": "Your place is booked.",
+    "lead": "We have sent you an email with your access and the next steps. The Stripe receipt arrives separately.",
+    "backHome": "Back to home"
+  },
+  "notFound": {
+    "metaTitle": "Page not found",
+    "status": "Error 404",
+    "heading": "We cannot find this page",
+    "lead": "The link may be wrong, or the page no longer exists.",
+    "backHome": "Back to home"
+  }
+}

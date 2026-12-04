@@ -4,15 +4,15 @@ import { MAIN_CONTENT_ID, SkipLink } from "./skip-link";
 
 describe("SkipLink", () => {
   it("lets keyboard users jump over the header to the main content", () => {
-    render(<SkipLink />);
+    render(<SkipLink label="Skip to content" />);
 
     expect(
-      screen.getByRole("link", { name: "Saltar al contenido" }),
+      screen.getByRole("link", { name: "Skip to content" }),
     ).toHaveAttribute("href", `#${MAIN_CONTENT_ID}`);
   });
 
   it("is hidden until it gets keyboard focus", () => {
-    render(<SkipLink />);
+    render(<SkipLink label="Skip to content" />);
 
     expect(screen.getByRole("link")).toHaveClass("sr-only", "focus:not-sr-only");
   });

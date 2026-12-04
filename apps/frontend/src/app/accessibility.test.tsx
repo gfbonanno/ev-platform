@@ -2,11 +2,12 @@ import { render } from "@testing-library/react";
 import axe from "axe-core";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import CoursePage from "./cursos/[slug]/page";
-import DesignSystemPage from "./design-system/page";
-import ThankYouPage from "./gracias/page";
-import NotFound from "./not-found";
-import Home from "./page";
+import { getDictionary } from "@/modules/i18n";
+import { NotFoundView } from "@/modules/site";
+import CoursePage from "./[lang]/courses/[slug]/page";
+import DesignSystemPage from "./[lang]/design-system/page";
+import Home from "./[lang]/page";
+import ThankYouPage from "./[lang]/thank-you/page";
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -28,40 +29,49 @@ async function axeViolations(page: ReactElement): Promise<string[]> {
   );
 }
 
+const pages: [string, () => Promise<ReactElement>][] = [
+  ["home", () => Home({ params: Promise.resolve({ lang: "en" }) })],
+  ["Czech home", () => Home({ params: Promise.resolve({ lang: "cs" }) })],
+  [
+    "course landing",
+    () =>
+      CoursePage({
+        params: Promise.resolve({ lang: "en", slug: "astro-marketing-esencial" }),
+      }),
+  ],
+  [
+    "Czech course landing",
+    () =>
+      CoursePage({
+        params: Promise.resolve({ lang: "cs", slug: "astro-marketing-esencial" }),
+      }),
+  ],
+  ["thank-you", () => ThankYouPage({ params: Promise.resolve({ lang: "en" }) })],
+  ["design system", async () => <DesignSystemPage />],
+  [
+    "not found",
+    async () => (
+      <NotFoundView
+        messages={[
+          { locale: "en", texts: getDictionary("en").notFound, homeHref: "/en" },
+          { locale: "cs", texts: getDictionary("cs").notFound, homeHref: "/cs" },
+        ]}
+      />
+    ),
+  ],
+];
+
 describe("Accessibility", () => {
-  it.each([
-    ["home", () => <Home />],
-    ["design system", () => <DesignSystemPage />],
-    ["thank-you", () => <ThankYouPage />],
-    ["not found", () => <NotFound />],
-  ])("the %s page has no axe violations", async (_name, page) => {
-    await expect(axeViolations(page())).resolves.toEqual([]);
+  it.each(pages)("the %s page has no axe violations", async (_name, page) => {
+    await expect(axeViolations(await page())).resolves.toEqual([]);
   });
 
-  it("the course landing has no axe violations", async () => {
-    const page = await CoursePage({
-      params: Promise.resolve({ slug: "astro-marketing-esencial" }),
-    });
+  it.each(pages.filter(([name]) => name !== "design system"))(
+    "the %s page main content is the skip link target",
+    async (_name, page) => {
+      const { container } = render(await page());
 
-    await expect(axeViolations(page)).resolves.toEqual([]);
-  });
-
-  it.each([
-    ["home", () => <Home />],
-    ["thank-you", () => <ThankYouPage />],
-    ["not found", () => <NotFound />],
-  ])("the %s page main content is the skip link target", (_name, page) => {
-    const { container } = render(page());
-
-    expect(container.querySelector("main")).toHaveAttribute("id", "contenido");
-  });
-
-  it("the course landing main content is the skip link target", async () => {
-    const page = await CoursePage({
-      params: Promise.resolve({ slug: "astro-marketing-esencial" }),
-    });
-    const { container } = render(page);
-
-    expect(container.querySelector("main")).toHaveAttribute("id", "contenido");
-  });
+      expect(container.querySelector("main")).toHaveAttribute("id", "content");
+    },
+  );
 });

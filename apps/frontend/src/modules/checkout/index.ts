@@ -1,1 +1,4 @@
-export { PaymentSuccess } from "./ui/payment-success";
+export {
+  PaymentSuccess,
+  type PaymentSuccessProps,
+} from "./ui/payment-success";

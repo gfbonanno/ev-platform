@@ -1,24 +1,33 @@
+import { formatMessage } from "@/modules/i18n";
 import { BulletList, ButtonLink, Container, Eyebrow, Section } from "@/shared/ui";
-import { formatPrice } from "../../domain/price";
 import type { Product } from "../../domain/product";
 
-export type PurchaseSectionProps = Pick<
-  Product,
-  "price" | "priceNote" | "purchase"
->;
+export type PurchaseSectionProps = Pick<Product, "priceNote" | "purchase"> & {
+  /** The formatted price, or its placeholder. */
+  priceLabel: string;
+  /** Where the pay button goes. Until Stripe, the thank-you page. */
+  payHref: string;
+  labels: {
+    eyebrow: string;
+    includes: string;
+    /** For example "Pay {price}". */
+    pay: string;
+  };
+};
 
 /** The anchor that the page buttons link to. */
-export const PURCHASE_ANCHOR = "comprar";
+export const PURCHASE_ANCHOR = "buy";
 
-const HEADING_ID = "comprar-titulo";
+const HEADING_ID = "buy-title";
 
-/** The purchase card. Until Stripe is integrated, pay goes to /gracias. */
+/** The purchase card. */
 export function PurchaseSection({
-  price,
+  priceLabel,
   priceNote,
   purchase,
+  payHref,
+  labels,
 }: PurchaseSectionProps) {
-  const formattedPrice = formatPrice(price);
   return (
     <Section
       id={PURCHASE_ANCHOR}
@@ -28,21 +37,21 @@ export function PurchaseSection({
       <Container className="max-w-[560px]">
         <div className="flex flex-col gap-5 rounded-lg bg-surface-000 p-6 text-center shadow-lift md:p-10">
           <h2 id={HEADING_ID} className="m-0">
-            <Eyebrow>Empieza hoy</Eyebrow>
+            <Eyebrow>{labels.eyebrow}</Eyebrow>
           </h2>
           <p className="flex flex-col font-display text-[52px] leading-[56px]">
-            <span>{formattedPrice}</span>
+            <span>{priceLabel}</span>
             <small className="font-sans text-[15px] leading-[18px] text-ink-muted">
               {priceNote}
             </small>
           </p>
           <BulletList
             items={purchase.includes}
-            aria-label="Incluye"
+            aria-label={labels.includes}
             className="text-left"
           />
-          <ButtonLink href="/gracias" size="lg" block>
-            Pagar {formattedPrice}
+          <ButtonLink href={payHref} size="lg" block>
+            {formatMessage(labels.pay, { price: priceLabel })}
           </ButtonLink>
           <p className="text-caption">{purchase.guarantee}</p>
         </div>

@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "siteDescription": "Marketing s astrologií: kurzy a agentura, které vám pomohou spustit kampaně ve správný okamžik."
+  },
+  "skipLink": "Přejít na obsah",
+  "footer": {
+    "legal": "Právní upozornění · Ochrana soukromí",
+    "language": "Jazyk"
+  },
+  "home": {
+    "eyebrow": "Marketing × Astrologie",
+    "lead": "Kurzy, které vám pomohou spustit kampaně ve správný okamžik.",
+    "courseLink": "Zobrazit kurz"
+  },
+  "product": {
+    "buyCourse": "Koupit kurz",
+    "heroCta": "Chci kurz",
+    "audienceEyebrow": "Pro koho je",
+    "curriculumEyebrow": "Program",
+    "curriculumTitle": "Na čem budete pracovat",
+    "testimonials": "Reference",
+    "rating": "{rating} z {max} hvězdiček",
+    "purchaseEyebrow": "Začněte ještě dnes",
+    "includes": "Obsahuje",
+    "pay": "Zaplatit {price}",
+    "pricePlaceholder": "[Cena]"
+  },
+  "thankYou": {
+    "metaTitle": "Platba dokončena",
+    "status": "Platba dokončena",
+    "heading": "Vítejte!",
+    "headingEmphasis": "Vaše místo je rezervované.",
+    "lead": "Poslali jsme vám e-mail s přístupem a dalšími kroky. Potvrzení od Stripe přijde zvlášť.",
+    "backHome": "Zpět na úvod"
+  },
+  "notFound": {
+    "metaTitle": "Stránka nenalezena",
+    "status": "Chyba 404",
+    "heading": "Tuto stránku nemůžeme najít",
+    "lead": "Odkaz může být chybný, nebo stránka už neexistuje.",
+    "backHome": "Zpět na úvod"
+  }
+}

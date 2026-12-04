@@ -1,9 +1,6 @@
-/** What the whole site needs to know about itself. */
+/** What the whole site needs to know about itself, in every language. */
 export type SiteConfig = {
   name: string;
-  description: string;
   /** Public base URL, used to build absolute URLs for SEO and link previews. */
   url: URL;
-  /** Open Graph locale, for example "es_ES". */
-  locale: string;
 };

@@ -1,29 +1,34 @@
+import type { Dictionary } from "@/modules/i18n";
 import { PageMain, SiteHeader } from "@/modules/site";
 import { ButtonLink, Eyebrow } from "@/shared/ui";
+
+export type PaymentSuccessProps = {
+  /** The home page of the current language. */
+  homeHref: string;
+  texts: Dictionary["thankYou"];
+};
 
 /**
  * The page after a payment. Until Stripe is integrated, the purchase card
  * links here directly.
  */
-export function PaymentSuccess() {
+export function PaymentSuccess({ homeHref, texts }: PaymentSuccessProps) {
   return (
     <div className="bg-dawn flex flex-1 flex-col">
-      <SiteHeader />
+      <SiteHeader homeHref={homeHref} />
       <PageMain className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="flex max-w-[560px] flex-col items-center gap-5 rounded-lg bg-surface-000 p-12 text-center shadow-lift">
           <span
             aria-hidden="true"
             className="h-12 w-24 rounded-t-full bg-sun-400"
           />
-          <Eyebrow className="text-success">Pago completado</Eyebrow>
+          <Eyebrow className="text-success">{texts.status}</Eyebrow>
           <h1 className="text-h1">
-            ¡Bienvenida! <em className="text-brand-600">Ya tienes tu plaza.</em>
+            {texts.heading}{" "}
+            <em className="text-brand-600">{texts.headingEmphasis}</em>
           </h1>
-          <p className="text-lead">
-            Te hemos enviado un email con el acceso y los próximos pasos. El
-            recibo de Stripe llegará por separado.
-          </p>
-          <ButtonLink href="/">Volver al inicio</ButtonLink>
+          <p className="text-lead">{texts.lead}</p>
+          <ButtonLink href={homeHref}>{texts.backHome}</ButtonLink>
         </div>
       </PageMain>
     </div>

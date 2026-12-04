@@ -20,11 +20,7 @@ describe("loadSiteConfig", () => {
     );
   });
 
-  it("has the brand name, description and locale", () => {
-    const config = loadSiteConfig({});
-
-    expect(config.name).toBe("Emily-Viktoria");
-    expect(config.description).toContain("astrología");
-    expect(config.locale).toBe("es_ES");
+  it("has the brand name", () => {
+    expect(loadSiteConfig({}).name).toBe("Emily-Viktoria");
   });
 });
