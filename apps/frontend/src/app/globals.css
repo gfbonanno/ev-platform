@@ -50,10 +50,17 @@
   /* Shadows */
   --shadow-soft: 0 12px 32px rgb(134 26 58 / 0.1);
   --shadow-lift: 0 20px 48px rgb(134 26 58 / 0.18);
+}
 
-  /* Fonts: the next/font task loads these families */
-  --font-display: Fraunces, Georgia, "Times New Roman", serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+/*
+ * Fonts. next/font sets --font-fraunces and --font-dm-sans on <html>
+ * (see layout.tsx). "inline" makes Tailwind use the var() reference
+ * directly, so font-display and font-sans resolve at runtime.
+ */
+@theme inline {
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI",
+    sans-serif;
 }
 
 body {
