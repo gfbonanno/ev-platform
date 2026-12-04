@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { SiteConfig } from "../domain/site-config";
+import { buildOpenGraph } from "./open-graph";
 
 export type PageMetadataInput = {
   title: string;
@@ -20,13 +21,6 @@ export function buildPageMetadata(
     title,
     description,
     alternates: { canonical: path },
-    openGraph: {
-      type: "website",
-      siteName: config.name,
-      locale: config.locale,
-      title,
-      description,
-      url: path,
-    },
+    openGraph: buildOpenGraph(config, { title, description, path }),
   };
 }

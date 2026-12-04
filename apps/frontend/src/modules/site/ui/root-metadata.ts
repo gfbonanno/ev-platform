@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { SiteConfig } from "../domain/site-config";
+import { buildOpenGraph } from "./open-graph";
 
 /**
  * The metadata of the root layout. Pages inherit it and set only their own
@@ -10,14 +11,11 @@ export function buildRootMetadata(config: SiteConfig): Metadata {
     metadataBase: config.url,
     title: { default: config.name, template: `%s · ${config.name}` },
     description: config.description,
-    openGraph: {
-      type: "website",
-      siteName: config.name,
-      locale: config.locale,
+    openGraph: buildOpenGraph(config, {
       title: config.name,
       description: config.description,
-      url: "/",
-    },
+      path: "/",
+    }),
     twitter: { card: "summary_large_image" },
   };
 }
