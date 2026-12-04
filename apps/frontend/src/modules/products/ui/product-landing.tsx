@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/modules/site";
 import { ButtonLink } from "@/shared/ui";
 import type { Product } from "../domain/product";
+import { AudienceSection } from "./sections/audience-section";
 import { ProductHero } from "./sections/product-hero";
 
 export type ProductLandingProps = {
@@ -9,18 +10,20 @@ export type ProductLandingProps = {
 
 /**
  * The landing page of one product, composed from its sections.
- * The dawn gradient sits behind the header and the hero, and fades to white.
+ * The header floats over the hero, so the hero gradient shows behind it.
  */
 export function ProductLanding({ product }: ProductLandingProps) {
   return (
-    <div className="bg-hero-dawn flex flex-1 flex-col">
-      <SiteHeader
-        action={
-          <ButtonLink href="#comprar" variant="secondary">
-            Comprar curso
-          </ButtonLink>
-        }
-      />
+    <div className="relative flex flex-1 flex-col">
+      <div className="absolute inset-x-0 top-0 z-10">
+        <SiteHeader
+          action={
+            <ButtonLink href="#comprar" variant="secondary">
+              Comprar curso
+            </ButtonLink>
+          }
+        />
+      </div>
       <main className="flex-1">
         <ProductHero
           name={product.name}
@@ -28,6 +31,7 @@ export function ProductLanding({ product }: ProductLandingProps) {
           lead={product.lead}
           price={product.price}
         />
+        <AudienceSection audience={product.audience} />
       </main>
     </div>
   );
