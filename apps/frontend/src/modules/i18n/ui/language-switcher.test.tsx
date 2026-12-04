@@ -19,7 +19,11 @@ describe("LanguageSwitcher", () => {
     render(<LanguageSwitcher current="en" label="Language" />);
 
     const czech = screen.getByRole("link", { name: "Čeština" });
-    expect(czech).toHaveAttribute("href", "/cs/courses/curso-a/");
+    // next/link adds or removes the final slash from the trailingSlash
+    // config, which tests do not load. So compare without it.
+    expect(czech.getAttribute("href")?.replace(/\/$/, "")).toBe(
+      "/cs/courses/curso-a",
+    );
     expect(czech).toHaveAttribute("hreflang", "cs");
     expect(czech).toHaveAttribute("lang", "cs");
   });
