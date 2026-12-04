@@ -1,6 +1,7 @@
 import { Badge, ButtonLink, Container } from "@/shared/ui";
 import { formatPrice } from "../../domain/price";
 import type { Product } from "../../domain/product";
+import { PURCHASE_ANCHOR } from "./purchase-section";
 
 /** Only the fields the hero shows, not the whole product. */
 export type ProductHeroProps = Pick<Product, "name" | "badge" | "lead" | "price">;
@@ -14,7 +15,7 @@ export function ProductHero({ name, badge, lead, price }: ProductHeroProps) {
         <h1 className="text-display max-w-[860px]">{name}</h1>
         <p className="text-lead max-w-[640px] text-ink">{lead}</p>
         <ButtonLink
-          href="#comprar"
+          href={`#${PURCHASE_ANCHOR}`}
           size="lg"
           className="bg-ink hover:bg-ink/90"
         >

@@ -22,7 +22,9 @@ describe("PurchaseSection", () => {
   it("shows the price with its note", () => {
     render(<PurchaseSection {...props} />);
 
-    expect(screen.getByText("197 €")).toBeInTheDocument();
+    // getByText turns the non-breaking space into a normal one before it
+    // compares. getByRole names (below) keep it.
+    expect(screen.getByText("197 €")).toBeInTheDocument();
     expect(screen.getByText("pago único")).toBeInTheDocument();
   });
 
