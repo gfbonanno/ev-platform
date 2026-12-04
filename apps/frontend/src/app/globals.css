@@ -4,8 +4,10 @@
  * Design tokens: Granada + Lavanda palette from the Emily-Viktoria design.
  * Each variable in @theme becomes a CSS variable and a Tailwind utility,
  * for example --color-brand-500 gives bg-brand-500, text-brand-500, etc.
+ * "static" writes every variable to the CSS, even when no class uses it,
+ * so var(--color-*) always works.
  */
-@theme {
+@theme static {
   /* Surfaces */
   --color-surface-000: #fbf8f6;
   --color-surface-100: #f3eff6;
@@ -61,6 +63,66 @@
   --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI",
     sans-serif;
+}
+
+/*
+ * Text styles from the design. @utility creates a Tailwind class, so you
+ * write className="text-display" and can still add variants like md:.
+ */
+@utility text-display {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 48px;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+
+  @media (width >= 48rem) {
+    font-size: 64px;
+    line-height: 68px;
+  }
+}
+
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 40px;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+
+  @media (width >= 48rem) {
+    font-size: 44px;
+    line-height: 50px;
+  }
+}
+
+@utility text-h2 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 500;
+}
+
+@utility text-h3 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+@utility text-lead {
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--color-ink-muted);
+}
+
+@utility text-body {
+  font-size: 16px;
+  line-height: 26px;
+}
+
+@utility text-caption {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-ink-muted);
 }
 
 body {
