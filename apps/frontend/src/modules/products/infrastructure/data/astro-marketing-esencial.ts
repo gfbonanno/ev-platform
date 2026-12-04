@@ -45,11 +45,13 @@ export const astroMarketingEsencial: Product = {
       quote: "[Reseña real: qué cambió en su negocio, en una o dos frases]",
       author: "[Nombre A.]",
       role: "Alumna del curso",
+      rating: 5,
     },
     {
       quote: "[Reseña real: qué cambió en su negocio, en una o dos frases]",
       author: "[Nombre A.]",
       role: "Alumna del curso",
+      rating: 5,
     },
   ],
   purchase: {
