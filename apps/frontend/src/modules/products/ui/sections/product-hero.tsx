@@ -1,0 +1,25 @@
+import { Badge, ButtonLink, Container } from "@/shared/ui";
+import { formatPrice } from "../../domain/price";
+import type { Product } from "../../domain/product";
+
+/** Only the fields the hero shows, not the whole product. */
+export type ProductHeroProps = Pick<Product, "name" | "badge" | "lead" | "price">;
+
+export function ProductHero({ name, badge, lead, price }: ProductHeroProps) {
+  return (
+    <section className="pt-16 pb-40">
+      <Container className="flex flex-col items-center gap-6 text-center">
+        <Badge tone="gold">{badge}</Badge>
+        <h1 className="text-display max-w-[860px]">{name}</h1>
+        <p className="text-lead max-w-[640px] text-ink">{lead}</p>
+        <ButtonLink
+          href="#comprar"
+          size="lg"
+          className="bg-ink hover:bg-ink/90"
+        >
+          Quiero el curso · {formatPrice(price)}
+        </ButtonLink>
+      </Container>
+    </section>
+  );
+}

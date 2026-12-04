@@ -38,8 +38,9 @@ describe("ProductHero", () => {
       <ProductHero {...props} price={{ amount: 197, currency: "EUR" }} />,
     );
 
+    // formatPrice() puts a non-breaking space (U+00A0) before "€".
     expect(
-      screen.getByRole("link", { name: "Quiero el curso · 197 €" }),
+      screen.getByRole("link", { name: "Quiero el curso · 197 €" }),
     ).toBeInTheDocument();
   });
 });
