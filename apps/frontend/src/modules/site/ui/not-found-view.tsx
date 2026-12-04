@@ -1,4 +1,5 @@
 import { ButtonLink, Container, Eyebrow } from "@/shared/ui";
+import { PageMain } from "./page-main";
 import { SiteHeader } from "./site-header";
 
 /** The 404 page, in the site style. */
@@ -6,7 +7,7 @@ export function NotFoundView() {
   return (
     <>
       <SiteHeader />
-      <main className="flex flex-1 items-center py-24">
+      <PageMain className="flex flex-1 items-center py-24">
         <Container className="flex max-w-2xl flex-col items-center gap-6 text-center">
           <Eyebrow>Error 404</Eyebrow>
           <h1 className="text-display">No encontramos esta página</h1>
@@ -15,7 +16,7 @@ export function NotFoundView() {
           </p>
           <ButtonLink href="/">Volver al inicio</ButtonLink>
         </Container>
-      </main>
+      </PageMain>
     </>
   );
 }
