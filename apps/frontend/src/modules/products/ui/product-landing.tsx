@@ -2,6 +2,7 @@ import { SiteHeader } from "@/modules/site";
 import { ButtonLink } from "@/shared/ui";
 import type { Product } from "../domain/product";
 import { AudienceSection } from "./sections/audience-section";
+import { CurriculumSection } from "./sections/curriculum-section";
 import { ProductHero } from "./sections/product-hero";
 
 export type ProductLandingProps = {
@@ -32,6 +33,7 @@ export function ProductLanding({ product }: ProductLandingProps) {
           price={product.price}
         />
         <AudienceSection audience={product.audience} />
+        <CurriculumSection curriculum={product.curriculum} />
       </main>
     </div>
   );
