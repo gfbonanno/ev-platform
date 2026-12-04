@@ -1,0 +1,19 @@
+{
+  "name": "ev-platform",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:up": "docker compose up -d mysql",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  }
+}
