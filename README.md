@@ -53,3 +53,19 @@ pnpm lint
 pnpm test
 pnpm db:down
 ```
+
+## Deploy
+
+The frontend is a static export. `pnpm --filter frontend build` writes it to `apps/frontend/out`.
+
+Each push to `main` that changes the frontend runs the "Deploy frontend to GitHub Pages" workflow. The workflow tests, builds with `BASE_PATH=/ev-platform` and publishes to https://gfbonanno.github.io/ev-platform/.
+
+To preview the export locally, build it and serve it:
+
+```bash
+pnpm --filter frontend build
+```
+
+```bash
+pnpm --filter frontend start
+```

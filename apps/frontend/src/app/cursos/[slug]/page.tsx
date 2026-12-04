@@ -12,6 +12,12 @@ type CoursePageProps = {
   params: Promise<{ slug: string }>;
 };
 
+/**
+ * Only the slugs from generateStaticParams exist. The static export has no
+ * server to render other slugs, so they get the 404 page.
+ */
+export const dynamicParams = false;
+
 /** Next.js builds one static page per slug returned here. */
 export async function generateStaticParams() {
   const slugs = await findProductSlugs();
