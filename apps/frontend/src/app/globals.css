@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design tokens: Granada + Lavanda palette from the Emily-Viktoria design.
+ * Each variable in @theme becomes a CSS variable and a Tailwind utility,
+ * for example --color-brand-500 gives bg-brand-500, text-brand-500, etc.
+ */
+@theme {
+  /* Surfaces */
+  --color-surface-000: #fbf8f6;
+  --color-surface-100: #f3eff6;
+  --color-surface-200: #ebe3f8;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Text */
+  --color-ink: #1e2442;
+  --color-ink-muted: #555a72;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Lines */
+  --color-line: #e6dfee;
+  --color-line-strong: #8a8594;
+
+  /* Brand (Granada) */
+  --color-brand-200: #f3dcd9;
+  --color-brand-500: #861a3a;
+  --color-brand-600: #861a3a;
+  --color-brand-700: #5b1730;
+  --color-on-brand: #ffffff;
+
+  /* Accent (Lavanda) */
+  --color-accent-300: #cdbdf2;
+  --color-accent-500: #b7a3f0;
+  --color-accent-600: #3a1d5d;
+
+  /* Sun and dawn gradient stops */
+  --color-sun-400: #f0c95a;
+  --color-dawn-1: #f3eff6;
+  --color-dawn-2: #cdbdf2;
+  --color-dawn-3: #f0c95a;
+
+  /* Status */
+  --color-success: #2f7d5b;
+  --color-danger: #b3261e;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-soft: 0 12px 32px rgb(134 26 58 / 0.1);
+  --shadow-lift: 0 20px 48px rgb(134 26 58 / 0.18);
+
+  /* Fonts: the next/font task loads these families */
+  --font-display: Fraunces, Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface-000);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
