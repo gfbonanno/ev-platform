@@ -125,6 +125,35 @@
   color: var(--color-ink-muted);
 }
 
+/* Dawn gradients from the design. */
+@utility bg-dawn {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-dawn-1) 0%,
+    var(--color-dawn-2) 50%,
+    var(--color-dawn-3) 100%
+  );
+}
+
+/* The dawn behind the header and hero. It fades to white at the bottom. */
+@utility bg-hero-dawn {
+  background-image:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 55%,
+      var(--color-surface-000) 100%
+    ),
+    linear-gradient(
+      135deg,
+      var(--color-dawn-1) 0%,
+      var(--color-dawn-2) 50%,
+      var(--color-dawn-3) 100%
+    );
+  background-repeat: no-repeat;
+  background-size: 100% 46rem;
+}
+
 body {
   background: var(--color-surface-000);
   color: var(--color-ink);
