@@ -1,12 +1,22 @@
 import { Badge, ButtonLink, Container } from "@/shared/ui";
-import { formatPrice } from "../../domain/price";
 import type { Product } from "../../domain/product";
 import { PURCHASE_ANCHOR } from "./purchase-section";
 
 /** Only the fields the hero shows, not the whole product. */
-export type ProductHeroProps = Pick<Product, "name" | "badge" | "lead" | "price">;
+export type ProductHeroProps = Pick<Product, "name" | "badge" | "lead"> & {
+  /** The formatted price, or its placeholder. */
+  priceLabel: string;
+  /** "I want the course" in the current language. */
+  ctaLabel: string;
+};
 
-export function ProductHero({ name, badge, lead, price }: ProductHeroProps) {
+export function ProductHero({
+  name,
+  badge,
+  lead,
+  priceLabel,
+  ctaLabel,
+}: ProductHeroProps) {
   return (
     // The top padding leaves room for the header that floats over the hero.
     <section className="bg-hero-dawn pt-28 pb-24 md:pt-36 md:pb-40">
@@ -19,7 +29,7 @@ export function ProductHero({ name, badge, lead, price }: ProductHeroProps) {
           size="lg"
           className="bg-ink hover:bg-ink/90"
         >
-          Quiero el curso · {formatPrice(price)}
+          {ctaLabel} · {priceLabel}
         </ButtonLink>
       </Container>
     </section>

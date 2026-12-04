@@ -57,3 +57,13 @@ Inside a module, use relative imports. From outside a module, import only from `
 ## Tests
 
 You run the tests with `pnpm --filter frontend test`. Vitest and Testing Library test components through what the user sees: roles, labels and text. Test files sit next to the code, as `<name>.test.ts` or `<name>.test.tsx`.
+
+## Languages
+
+The site is in English (`en`, the default) and Czech (`cs`). Every page lives under `app/[lang]/`, so the URL carries the language: `/en/courses/<slug>/`, `/cs/thank-you/`.
+
+- The `i18n` module holds the locales, `localizedPath()`, `formatMessage()` and the `LanguageSwitcher`.
+- The interface texts are static JSON dictionaries in `modules/i18n/infrastructure/dictionaries/`. English is the reference. A test makes sure that every language has the same keys.
+- To add a text, add its key to `en.json` and `cs.json`, then read it from `getDictionary(locale)` in the page and pass it down as a prop.
+- Components do not read the dictionary themselves. The page gives each one only the texts it shows.
+- `/` redirects to `/en/` with a meta refresh. `app/global-not-found.tsx` shows the 404 page in both languages, because a static site cannot know the language of an unknown URL.

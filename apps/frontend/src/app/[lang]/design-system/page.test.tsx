@@ -7,7 +7,7 @@ describe("Design system page", () => {
     render(<DesignSystemPage />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Sistema de diseño" }),
+      screen.getByRole("heading", { level: 1, name: "Design system" }),
     ).toBeInTheDocument();
   });
 
@@ -15,11 +15,11 @@ describe("Design system page", () => {
     render(<DesignSystemPage />);
 
     for (const name of [
-      "Colores",
-      "Tipografía",
-      "Botones",
+      "Colors",
+      "Typography",
+      "Buttons",
       "Badges",
-      "Fondos de sección",
+      "Section backgrounds",
     ]) {
       expect(screen.getByRole("region", { name })).toBeInTheDocument();
     }
@@ -28,7 +28,7 @@ describe("Design system page", () => {
   it("shows every brand and accent color with its token name", () => {
     render(<DesignSystemPage />);
 
-    const colors = screen.getByRole("region", { name: "Colores" });
+    const colors = screen.getByRole("region", { name: "Colors" });
     for (const token of ["brand-600", "accent-500", "sun-400", "ink"]) {
       expect(within(colors).getByText(token)).toBeInTheDocument();
     }
@@ -37,11 +37,9 @@ describe("Design system page", () => {
   it("shows the three button variants", () => {
     render(<DesignSystemPage />);
 
-    const buttons = screen.getByRole("region", { name: "Botones" });
-    for (const name of ["Primario", "Secundario", "Ghost"]) {
-      expect(
-        within(buttons).getByRole("button", { name }),
-      ).toBeInTheDocument();
+    const buttons = screen.getByRole("region", { name: "Buttons" });
+    for (const name of ["Primary", "Secondary", "Ghost"]) {
+      expect(within(buttons).getByRole("button", { name })).toBeInTheDocument();
     }
   });
 

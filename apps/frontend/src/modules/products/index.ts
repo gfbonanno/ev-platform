@@ -9,6 +9,7 @@ export type {
   Testimonial,
 } from "./domain/product";
 export { formatPrice, type Price } from "./domain/price";
+export { priceLabel } from "./ui/price-label";
 export {
   ProductLanding,
   type ProductLandingProps,

@@ -3,49 +3,50 @@ import { describe, expect, it } from "vitest";
 import { PurchaseSection, type PurchaseSectionProps } from "./purchase-section";
 
 const props: PurchaseSectionProps = {
-  price: { amount: 197, currency: "EUR" },
-  priceNote: "pago único",
+  priceLabel: "€197",
+  priceNote: "one payment",
   purchase: {
-    includes: ["Vídeos", "Plantillas"],
-    guarantee: "Pago seguro con Stripe",
+    includes: ["Videos", "Templates"],
+    guarantee: "Secure payment with Stripe",
   },
+  payHref: "/en/thank-you",
+  labels: { eyebrow: "Start today", includes: "Includes", pay: "Pay {price}" },
 };
 
 describe("PurchaseSection", () => {
-  it("is the #comprar region that the page buttons link to", () => {
+  it("is the #buy region that the page buttons link to", () => {
     render(<PurchaseSection {...props} />);
 
-    const region = screen.getByRole("region", { name: "Empieza hoy" });
-    expect(region).toHaveAttribute("id", "comprar");
+    const region = screen.getByRole("region", { name: "Start today" });
+    expect(region).toHaveAttribute("id", "buy");
   });
 
   it("shows the price with its note", () => {
     render(<PurchaseSection {...props} />);
 
-    // getByText turns the non-breaking space into a normal one before it
-    // compares. getByRole names (below) keep it.
-    expect(screen.getByText("197 €")).toBeInTheDocument();
-    expect(screen.getByText("pago único")).toBeInTheDocument();
+    expect(screen.getByText("€197")).toBeInTheDocument();
+    expect(screen.getByText("one payment")).toBeInTheDocument();
   });
 
   it("lists what the purchase includes", () => {
     render(<PurchaseSection {...props} />);
 
-    const list = screen.getByRole("list", { name: "Incluye" });
+    const list = screen.getByRole("list", { name: "Includes" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
   });
 
-  it("links the pay button to the thank-you page until Stripe is ready", () => {
+  it("puts the price in the pay button and links it to payHref", () => {
     render(<PurchaseSection {...props} />);
 
-    expect(
-      screen.getByRole("link", { name: "Pagar 197 €" }),
-    ).toHaveAttribute("href", "/gracias");
+    expect(screen.getByRole("link", { name: "Pay €197" })).toHaveAttribute(
+      "href",
+      "/en/thank-you",
+    );
   });
 
   it("shows the payment guarantee", () => {
     render(<PurchaseSection {...props} />);
 
-    expect(screen.getByText("Pago seguro con Stripe")).toBeInTheDocument();
+    expect(screen.getByText("Secure payment with Stripe")).toBeInTheDocument();
   });
 });

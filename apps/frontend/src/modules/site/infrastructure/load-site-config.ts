@@ -11,10 +11,7 @@ type SiteEnv = Readonly<Record<string, string | undefined>>;
 export function loadSiteConfig(env: SiteEnv = process.env): SiteConfig {
   return {
     name: "Emily-Viktoria",
-    description:
-      "Marketing con astrología: cursos y agencia para lanzar campañas en el momento justo.",
     url: parseUrl(env.SITE_URL ?? DEFAULT_URL),
-    locale: "es_ES",
   };
 }
 

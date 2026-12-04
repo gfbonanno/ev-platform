@@ -5,14 +5,12 @@ export type Price = {
   currency: Currency;
 };
 
-/** Shown while the business has not decided the price yet. */
-export const PRICE_PLACEHOLDER = "[Precio]";
-
-export function formatPrice(price: Price | null): string {
-  if (price === null) {
-    return PRICE_PLACEHOLDER;
-  }
-  return new Intl.NumberFormat("es-ES", {
+/**
+ * Formats a price for a locale: "€197" in English, "197 €" in Czech.
+ * Cents appear only when the amount has them.
+ */
+export function formatPrice(price: Price, intlLocale: string): string {
+  return new Intl.NumberFormat(intlLocale, {
     style: "currency",
     currency: price.currency,
     minimumFractionDigits: Number.isInteger(price.amount) ? 0 : 2,

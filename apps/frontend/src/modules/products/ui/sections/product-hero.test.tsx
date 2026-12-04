@@ -1,12 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ProductHero } from "./product-hero";
+import { ProductHero, type ProductHeroProps } from "./product-hero";
 
-const props = {
-  name: "Curso A",
-  badge: "Curso online",
-  lead: "Aprende a tu ritmo.",
-  price: null,
+const props: ProductHeroProps = {
+  name: "Course A",
+  badge: "Online course",
+  lead: "Learn at your own pace.",
+  priceLabel: "€197",
+  ctaLabel: "I want the course",
 };
 
 describe("ProductHero", () => {
@@ -14,33 +15,22 @@ describe("ProductHero", () => {
     render(<ProductHero {...props} />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Curso A" }),
+      screen.getByRole("heading", { level: 1, name: "Course A" }),
     ).toBeInTheDocument();
   });
 
   it("shows the badge and the lead", () => {
     render(<ProductHero {...props} />);
 
-    expect(screen.getByText("Curso online")).toBeInTheDocument();
-    expect(screen.getByText("Aprende a tu ritmo.")).toBeInTheDocument();
+    expect(screen.getByText("Online course")).toBeInTheDocument();
+    expect(screen.getByText("Learn at your own pace.")).toBeInTheDocument();
   });
 
-  it("links the call to action to the purchase section", () => {
+  it("links the call to action, with the price, to the purchase section", () => {
     render(<ProductHero {...props} />);
 
     expect(
-      screen.getByRole("link", { name: "Quiero el curso · [Precio]" }),
-    ).toHaveAttribute("href", "#comprar");
-  });
-
-  it("shows the formatted price in the call to action", () => {
-    render(
-      <ProductHero {...props} price={{ amount: 197, currency: "EUR" }} />,
-    );
-
-    // formatPrice() puts a non-breaking space (U+00A0) before "€".
-    expect(
-      screen.getByRole("link", { name: "Quiero el curso · 197 €" }),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "I want the course · €197" }),
+    ).toHaveAttribute("href", "#buy");
   });
 });
