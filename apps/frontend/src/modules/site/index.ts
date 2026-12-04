@@ -1,2 +1,5 @@
+export type { SiteConfig } from "./domain/site-config";
+export { loadSiteConfig } from "./infrastructure/load-site-config";
+export { buildRootMetadata } from "./ui/root-metadata";
 export { SiteFooter } from "./ui/site-footer";
 export { SiteHeader, type SiteHeaderProps } from "./ui/site-header";
