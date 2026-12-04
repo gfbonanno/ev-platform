@@ -4,6 +4,10 @@ import type { Product } from "../domain/product";
 import { AudienceSection } from "./sections/audience-section";
 import { CurriculumSection } from "./sections/curriculum-section";
 import { ProductHero } from "./sections/product-hero";
+import {
+  PURCHASE_ANCHOR,
+  PurchaseSection,
+} from "./sections/purchase-section";
 import { TestimonialsSection } from "./sections/testimonials-section";
 
 export type ProductLandingProps = {
@@ -20,7 +24,7 @@ export function ProductLanding({ product }: ProductLandingProps) {
       <div className="absolute inset-x-0 top-0 z-10">
         <SiteHeader
           action={
-            <ButtonLink href="#comprar" variant="secondary">
+            <ButtonLink href={`#${PURCHASE_ANCHOR}`} variant="secondary">
               Comprar curso
             </ButtonLink>
           }
@@ -36,6 +40,11 @@ export function ProductLanding({ product }: ProductLandingProps) {
         <AudienceSection audience={product.audience} />
         <CurriculumSection curriculum={product.curriculum} />
         <TestimonialsSection testimonials={product.testimonials} />
+        <PurchaseSection
+          price={product.price}
+          priceNote={product.priceNote}
+          purchase={product.purchase}
+        />
       </main>
     </div>
   );
