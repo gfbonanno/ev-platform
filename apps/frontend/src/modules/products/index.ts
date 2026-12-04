@@ -9,6 +9,10 @@ export type {
   Testimonial,
 } from "./domain/product";
 export { formatPrice, type Price } from "./domain/price";
+export {
+  ProductLanding,
+  type ProductLandingProps,
+} from "./ui/product-landing";
 
 /*
  * Composition root of the module: the use cases get their repository here.
