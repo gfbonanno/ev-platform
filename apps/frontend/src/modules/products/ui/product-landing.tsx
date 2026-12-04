@@ -24,7 +24,11 @@ export function ProductLanding({ product }: ProductLandingProps) {
       <div className="absolute inset-x-0 top-0 z-10">
         <SiteHeader
           action={
-            <ButtonLink href={`#${PURCHASE_ANCHOR}`} variant="secondary">
+            <ButtonLink
+              href={`#${PURCHASE_ANCHOR}`}
+              variant="secondary"
+              className="px-4 whitespace-nowrap md:px-6"
+            >
               Comprar curso
             </ButtonLink>
           }

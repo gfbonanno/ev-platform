@@ -26,7 +26,7 @@ export function PurchaseSection({
       aria-labelledby={HEADING_ID}
     >
       <Container className="max-w-[560px]">
-        <div className="flex flex-col gap-5 rounded-lg bg-surface-000 p-10 text-center shadow-lift">
+        <div className="flex flex-col gap-5 rounded-lg bg-surface-000 p-6 text-center shadow-lift md:p-10">
           <h2 id={HEADING_ID} className="m-0">
             <Eyebrow>Empieza hoy</Eyebrow>
           </h2>

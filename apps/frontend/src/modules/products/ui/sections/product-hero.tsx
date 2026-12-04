@@ -9,7 +9,7 @@ export type ProductHeroProps = Pick<Product, "name" | "badge" | "lead" | "price"
 export function ProductHero({ name, badge, lead, price }: ProductHeroProps) {
   return (
     // The top padding leaves room for the header that floats over the hero.
-    <section className="bg-hero-dawn pt-36 pb-40">
+    <section className="bg-hero-dawn pt-28 pb-24 md:pt-36 md:pb-40">
       <Container className="flex flex-col items-center gap-6 text-center">
         <Badge tone="gold">{badge}</Badge>
         <h1 className="text-display max-w-[860px]">{name}</h1>
