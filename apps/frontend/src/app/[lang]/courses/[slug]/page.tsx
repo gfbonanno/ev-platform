@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getDictionary, type Locale } from "@/modules/i18n";
+import { getDictionary, localizedPath, type Locale } from "@/modules/i18n";
 import {
   findProduct,
   findProductSlugs,
@@ -11,6 +11,8 @@ import {
   buildPageMetadata,
   loadSiteConfig,
   PagePushedIn,
+  PUSH_EDGE_WIDTH,
+  PushBackEdge,
 } from "@/modules/site";
 import { localeFromParams } from "../../locale-from-params";
 
@@ -63,13 +65,23 @@ export async function generateMetadata({
 
 export default async function CoursePage({ params }: CoursePageProps) {
   const { locale, product } = await loadRoute(params);
+  const texts = getDictionary(locale).product;
   return (
-    <PagePushedIn>
-      <ProductLanding
-        product={product}
-        locale={locale}
-        texts={getDictionary(locale).product}
+    <>
+      {/* Outside the card, so it stays put while the card slides. */}
+      <PushBackEdge
+        href={localizedPath(locale, "/")}
+        label={texts.backToHome}
       />
-    </PagePushedIn>
+      <PagePushedIn>
+        {/* The card: it leaves a strip on the left for PushBackEdge. */}
+        <div
+          className="flex flex-1 flex-col shadow-[-8px_0_24px_rgb(30_36_66/0.16)]"
+          style={{ marginLeft: PUSH_EDGE_WIDTH }}
+        >
+          <ProductLanding product={product} locale={locale} texts={texts} />
+        </div>
+      </PagePushedIn>
+    </>
   );
 }

@@ -182,7 +182,9 @@ body {
 }
 
 ::view-transition-old(.push-forward),
-::view-transition-new(.push-forward) {
+::view-transition-new(.push-forward),
+::view-transition-old(.push-back-leave),
+::view-transition-new(.push-back-reveal) {
   /* The default blend adds the two pages together, which brightens them. */
   mix-blend-mode: normal;
   animation-duration: 500ms;
@@ -196,6 +198,22 @@ body {
 
 ::view-transition-new(.push-forward) {
   animation-name: push-over;
+}
+
+/*
+ * The way back is the push in reverse: the card (old page) slides out to the
+ * right, above the page under it (new page), which comes back from the left.
+ */
+::view-transition-group(.push-back-leave) {
+  z-index: 2;
+}
+
+::view-transition-old(.push-back-leave) {
+  animation-name: push-away;
+}
+
+::view-transition-new(.push-back-reveal) {
+  animation-name: push-reveal;
 }
 
 @keyframes push-over {
@@ -217,6 +235,28 @@ body {
   to {
     transform: translateX(-25%);
     filter: brightness(0.85);
+  }
+}
+
+@keyframes push-away {
+  from {
+    transform: translateX(0);
+    filter: drop-shadow(0 0 0 rgb(30 36 66 / 0));
+  }
+  to {
+    transform: translateX(100%);
+    filter: drop-shadow(-16px 0 32px rgb(30 36 66 / 0.25));
+  }
+}
+
+@keyframes push-reveal {
+  from {
+    transform: translateX(-25%);
+    filter: brightness(0.85);
+  }
+  to {
+    transform: translateX(0);
+    filter: brightness(1);
   }
 }
 
