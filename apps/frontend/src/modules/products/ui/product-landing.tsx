@@ -59,16 +59,10 @@ export function ProductLanding({ product, locale, texts }: ProductLandingProps) 
           priceLabel={price}
           ctaLabel={texts.heroCta}
         />
-        <AudienceSection
-          audience={product.audience}
-          eyebrow={texts.audienceEyebrow}
-        />
+        <AudienceSection audience={product.audience} />
         <CurriculumSection
           curriculum={product.curriculum}
-          labels={{
-            eyebrow: texts.curriculumEyebrow,
-            title: texts.curriculumTitle,
-          }}
+          labels={{ title: texts.curriculumTitle }}
         />
         <TestimonialsSection
           testimonials={product.testimonials}

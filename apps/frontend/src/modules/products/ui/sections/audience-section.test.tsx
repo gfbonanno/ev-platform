@@ -7,7 +7,6 @@ const props: AudienceSectionProps = {
     heading: { before: "If you launch without knowing ", emphasis: "when", after: "." },
     items: ["Entrepreneurs", "Marketing teams"],
   },
-  eyebrow: "Who it is for",
 };
 
 describe("AudienceSection", () => {
@@ -26,10 +25,10 @@ describe("AudienceSection", () => {
     expect(within(heading).getByText("when").tagName).toBe("EM");
   });
 
-  it("shows the eyebrow and lists who the product is for", () => {
+  it("has no eyebrow and lists who the product is for", () => {
     render(<AudienceSection {...props} />);
 
-    expect(screen.getByText("Who it is for")).toBeInTheDocument();
+    expect(screen.queryByText("Who it is for")).not.toBeInTheDocument();
     expect(
       screen.getAllByRole("listitem").map((item) => item.textContent),
     ).toEqual(["Entrepreneurs", "Marketing teams"]);

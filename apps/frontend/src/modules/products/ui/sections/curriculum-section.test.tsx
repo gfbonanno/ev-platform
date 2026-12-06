@@ -10,7 +10,7 @@ const props: CurriculumSectionProps = {
     { label: "Module 1", title: "The chart", description: "Archetype and tone." },
     { label: "Module 2", title: "The client", description: "Motivations." },
   ],
-  labels: { eyebrow: "Curriculum", title: "What you will work on" },
+  labels: { title: "What you will work on" },
 };
 
 describe("CurriculumSection", () => {
@@ -30,6 +30,12 @@ describe("CurriculumSection", () => {
     const items = within(list).getAllByRole("listitem");
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent("Module 1");
+  });
+
+  it("has no section eyebrow", () => {
+    render(<CurriculumSection {...props} />);
+
+    expect(screen.queryByText("Curriculum")).not.toBeInTheDocument();
   });
 
   it("shows each module title as a heading with its description", () => {
