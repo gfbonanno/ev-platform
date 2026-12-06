@@ -1,5 +1,5 @@
 import { formatMessage } from "@/modules/i18n";
-import { BulletList, ButtonLink, Container, Eyebrow, Section } from "@/shared/ui";
+import { BulletList, ButtonLink, Container, Section } from "@/shared/ui";
 import type { Product } from "../../domain/product";
 
 export type PurchaseSectionProps = Pick<Product, "priceNote" | "purchase"> & {
@@ -36,8 +36,9 @@ export function PurchaseSection({
     >
       <Container className="max-w-[560px]">
         <div className="flex flex-col gap-5 rounded-lg bg-surface-000 p-6 text-center shadow-lift md:p-10">
-          <h2 id={HEADING_ID} className="m-0">
-            <Eyebrow>{labels.eyebrow}</Eyebrow>
+          {/* Hidden visually; it still names the region for screen readers. */}
+          <h2 id={HEADING_ID} className="sr-only">
+            {labels.eyebrow}
           </h2>
           <p className="flex flex-col font-display text-[52px] leading-[56px]">
             <span>{priceLabel}</span>

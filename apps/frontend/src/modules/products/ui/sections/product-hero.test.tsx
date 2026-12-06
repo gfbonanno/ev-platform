@@ -4,7 +4,6 @@ import { ProductHero, type ProductHeroProps } from "./product-hero";
 
 const props: ProductHeroProps = {
   name: "Course A",
-  badge: "Online course",
   lead: "Learn at your own pace.",
   priceLabel: "€197",
   ctaLabel: "I want the course",
@@ -19,11 +18,11 @@ describe("ProductHero", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the badge and the lead", () => {
+  it("shows the lead and no label above the heading", () => {
     render(<ProductHero {...props} />);
 
-    expect(screen.getByText("Online course")).toBeInTheDocument();
     expect(screen.getByText("Learn at your own pace.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 }).previousElementSibling).toBeNull();
   });
 
   it("links the call to action, with the price, to the purchase section", () => {

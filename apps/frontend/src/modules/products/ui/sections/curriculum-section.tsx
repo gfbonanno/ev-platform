@@ -20,8 +20,7 @@ export function CurriculumSection({ curriculum, labels }: CurriculumSectionProps
         </div>
         <ol className="m-0 grid list-none gap-6 p-0 md:grid-cols-3">
           {curriculum.map((item) => (
-            <Card as="li" key={item.label}>
-              <Eyebrow className="text-brand-600">{item.label}</Eyebrow>
+            <Card as="li" key={item.title}>
               <h3 className="text-h3">{item.title}</h3>
               <p className="text-body text-ink-muted">{item.description}</p>
             </Card>
