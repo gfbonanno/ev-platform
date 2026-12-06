@@ -2,7 +2,7 @@ import { Card, Container, Eyebrow, Section } from "@/shared/ui";
 import type { Product } from "../../domain/product";
 
 export type CurriculumSectionProps = Pick<Product, "curriculum"> & {
-  labels: { eyebrow: string; title: string };
+  labels: { title: string };
 };
 
 const HEADING_ID = "curriculum";
@@ -13,7 +13,6 @@ export function CurriculumSection({ curriculum, labels }: CurriculumSectionProps
     <Section background="cream" aria-labelledby={HEADING_ID}>
       <Container className="flex flex-col gap-12">
         <div className="flex flex-col gap-3">
-          <Eyebrow>{labels.eyebrow}</Eyebrow>
           <h2 id={HEADING_ID} className="text-h1">
             {labels.title}
           </h2>
