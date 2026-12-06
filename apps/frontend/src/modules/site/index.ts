@@ -10,6 +10,7 @@ export {
   type PageMetadataInput,
 } from "./ui/page-metadata";
 export { PageMain } from "./ui/page-main";
+export { PagePushedIn, PagePushedOver, PUSH_FORWARD } from "./ui/page-push";
 export {
   buildRootMetadata,
   type RootMetadataInput,

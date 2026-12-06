@@ -7,7 +7,11 @@ import {
   ProductLanding,
   type Product,
 } from "@/modules/products";
-import { buildPageMetadata, loadSiteConfig } from "@/modules/site";
+import {
+  buildPageMetadata,
+  loadSiteConfig,
+  PagePushedIn,
+} from "@/modules/site";
 import { localeFromParams } from "../../locale-from-params";
 
 type CoursePageProps = {
@@ -60,10 +64,12 @@ export async function generateMetadata({
 export default async function CoursePage({ params }: CoursePageProps) {
   const { locale, product } = await loadRoute(params);
   return (
-    <ProductLanding
-      product={product}
-      locale={locale}
-      texts={getDictionary(locale).product}
-    />
+    <PagePushedIn>
+      <ProductLanding
+        product={product}
+        locale={locale}
+        texts={getDictionary(locale).product}
+      />
+    </PagePushedIn>
   );
 }

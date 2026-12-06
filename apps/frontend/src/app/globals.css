@@ -168,3 +168,64 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
+
+/*
+ * Page push: a link with transitionTypes={["push-forward"]} opens the next
+ * page as a card that slides in from the right and covers the current page,
+ * which moves a little to the left and darkens underneath. It uses the
+ * browser View Transitions API (see modules/site/ui/page-push.tsx). Browsers
+ * without it just navigate as usual.
+ */
+::view-transition {
+  /* Let clicks reach the live page during the animation. */
+  pointer-events: none;
+}
+
+::view-transition-old(.push-forward),
+::view-transition-new(.push-forward) {
+  /* The default blend adds the two pages together, which brightens them. */
+  mix-blend-mode: normal;
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(.push-forward) {
+  animation-name: push-under;
+}
+
+::view-transition-new(.push-forward) {
+  animation-name: push-over;
+}
+
+@keyframes push-over {
+  from {
+    transform: translateX(100%);
+    filter: drop-shadow(-16px 0 32px rgb(30 36 66 / 0.25));
+  }
+  to {
+    transform: translateX(0);
+    filter: drop-shadow(0 0 0 rgb(30 36 66 / 0));
+  }
+}
+
+@keyframes push-under {
+  from {
+    transform: translateX(0);
+    filter: brightness(1);
+  }
+  to {
+    transform: translateX(-25%);
+    filter: brightness(0.85);
+  }
+}
+
+/* No sliding for people who ask their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
