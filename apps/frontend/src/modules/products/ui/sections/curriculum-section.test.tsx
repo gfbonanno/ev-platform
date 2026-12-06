@@ -29,13 +29,7 @@ describe("CurriculumSection", () => {
     expect(list.tagName).toBe("OL");
     const items = within(list).getAllByRole("listitem");
     expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent("The chart");
-  });
-
-  it("does not show a label above each module", () => {
-    render(<CurriculumSection {...props} />);
-
-    expect(screen.queryByText("Module 1")).not.toBeInTheDocument();
+    expect(items[0]).toHaveTextContent("Module 1");
   });
 
   it("shows each module title as a heading with its description", () => {

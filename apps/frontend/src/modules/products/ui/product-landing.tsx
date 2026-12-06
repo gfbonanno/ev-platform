@@ -54,6 +54,7 @@ export function ProductLanding({ product, locale, texts }: ProductLandingProps) 
       <PageMain className="flex-1">
         <ProductHero
           name={product.name}
+          badge={product.badge}
           lead={product.lead}
           priceLabel={price}
           ctaLabel={texts.heroCta}

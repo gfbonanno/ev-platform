@@ -1,7 +1,7 @@
 import { getDictionary, localizedPath } from "@/modules/i18n";
 import { findProduct, findProductSlugs } from "@/modules/products";
 import { PageMain, SiteHeader } from "@/modules/site";
-import { ButtonLink, Container } from "@/shared/ui";
+import { ButtonLink, Container, Eyebrow } from "@/shared/ui";
 import { localeFromParams } from "./locale-from-params";
 
 type HomeProps = {
@@ -19,6 +19,7 @@ export default async function Home({ params }: HomeProps) {
       <SiteHeader homeHref={localizedPath(locale, "/")} />
       <PageMain className="flex flex-1 flex-col justify-center py-24">
         <Container className="flex max-w-3xl flex-col gap-6">
+          <Eyebrow>{texts.eyebrow}</Eyebrow>
           <h1 className="text-display">Emily-Viktoria</h1>
           <p className="text-lead">{texts.lead}</p>
           <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
