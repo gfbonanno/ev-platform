@@ -1,11 +1,15 @@
-import { InvalidContactRequestError } from './contact-request.errors.js';
+import {
+  ContactRequestEmailAlreadySentError,
+  InvalidContactRequestError,
+} from './contact-request.errors.js';
 import { isInstagramProfile } from './instagram.js';
 
 /**
- * `pending` means we stored the request and did not send the email yet.
- * Step 2 (the email) adds the states that follow it.
+ * - `pending`: stored, and the team email is not sent yet.
+ * - `sent`: the team email is sent. This state is final.
+ * - `failed`: the last attempt to send the team email failed.
  */
-export type ContactRequestStatus = 'pending';
+export type ContactRequestStatus = 'pending' | 'sent' | 'failed';
 
 /**
  * The data a visitor sends through the contact form. It has the same shape
@@ -145,6 +149,27 @@ export class ContactRequest {
 
   get createdAt(): Date {
     return this.props.createdAt;
+  }
+
+  /** Records that the team email was sent. */
+  markEmailSent(): void {
+    this.assertEmailNotSent();
+    this.props.status = 'sent';
+  }
+
+  /**
+   * Records that the team email failed. The request can be sent again
+   * later. The error itself goes to the logs, not to the request.
+   */
+  markEmailFailed(): void {
+    this.assertEmailNotSent();
+    this.props.status = 'failed';
+  }
+
+  private assertEmailNotSent(): void {
+    if (this.props.status === 'sent') {
+      throw new ContactRequestEmailAlreadySentError(this.props.id);
+    }
   }
 
   toProps(): ContactRequestProps {

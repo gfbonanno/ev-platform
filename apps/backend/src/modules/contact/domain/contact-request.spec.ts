@@ -1,10 +1,14 @@
 import {
+  aContactRequest,
   aNewContactRequest,
   FIXED_ID,
   FIXED_NOW,
 } from '@test/fixtures/index.js';
 import { ContactField, ContactRequest } from './contact-request.js';
-import { InvalidContactRequestError } from './contact-request.errors.js';
+import {
+  ContactRequestEmailAlreadySentError,
+  InvalidContactRequestError,
+} from './contact-request.errors.js';
 
 const context = { id: FIXED_ID, now: FIXED_NOW };
 
@@ -124,5 +128,42 @@ describe('ContactRequest', () => {
         ),
       ).toEqual(['name', 'email', 'instagram']);
     });
+  });
+
+  describe('email status', () => {
+    it('given a pending request, when the email is sent, should be sent', () => {
+      const request = aContactRequest();
+
+      request.markEmailSent();
+
+      expect(request.status).toBe('sent');
+    });
+
+    it('given a pending request, when the email fails, should be failed', () => {
+      const request = aContactRequest();
+
+      request.markEmailFailed();
+
+      expect(request.status).toBe('failed');
+    });
+
+    it('given a failed request, when the email is sent, should be sent', () => {
+      const request = aContactRequest({ status: 'failed' });
+
+      request.markEmailSent();
+
+      expect(request.status).toBe('sent');
+    });
+
+    it.each(['sent', 'failed'] as const)(
+      'given a sent request, when it is marked %s again, should throw ContactRequestEmailAlreadySentError',
+      (next) => {
+        const request = aContactRequest({ status: 'sent' });
+
+        expect(() =>
+          next === 'sent' ? request.markEmailSent() : request.markEmailFailed(),
+        ).toThrow(ContactRequestEmailAlreadySentError);
+      },
+    );
   });
 });
