@@ -1,108 +1,111 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { getDictionary } from "@/modules/i18n";
 import { InvalidContactRequestError } from "../application/send-contact-request";
 import type { ContactRequest } from "../domain/contact-request";
-import { ContactForm, type ContactFormProps } from "./contact-form";
+import { ContactForm } from "./contact-form";
 
-const props: Omit<ContactFormProps, "onSend"> = {
-  texts: {
-    name: "First name",
-    surname: "Surname",
-    email: "Email",
-    emailInvalid: "Enter a valid email address.",
-    country: "Country",
-    countryPlaceholder: "Choose your country",
-    language: "Preferred language",
-    birthDate: "Date of birth",
-    send: "Send",
-    sending: "Sending…",
-    sent: "Thank you! We will reply soon.",
-    invalid: "Please check your details.",
-    failed: "We could not send your details.",
-  },
-  countries: [
-    { value: "CZ", label: "Czechia" },
-    { value: "ES", label: "Spain" },
-  ],
-  languages: [
-    { value: "en", label: "English" },
-    { value: "cs", label: "Čeština" },
-  ],
-  defaultLanguage: "en",
-};
+const texts = getDictionary("en").contact;
 
 const request: ContactRequest = {
   name: "Ada",
   surname: "Lovelace",
   email: "ada@example.com",
-  country: "CZ",
-  language: "cs",
   birthDate: "1990-05-31",
+  instagram: "@ada.lovelace",
 };
 
-function fillAndSubmit(email = request.email) {
-  const fields: [string, string][] = [
-    ["First name", request.name],
-    ["Surname", request.surname],
-    ["Email", email],
-    ["Country", request.country],
-    ["Preferred language", request.language],
-    ["Date of birth", request.birthDate],
+function fill(values: Partial<ContactRequest> = {}) {
+  const filled = { ...request, ...values };
+  // The labels of the required fields end with "*", so the text fields are
+  // found by their accessible name, which leaves the hidden "*" out.
+  const textFields: [string, string][] = [
+    [texts.name, filled.name],
+    [texts.surname, filled.surname],
+    [texts.email, filled.email],
+    [texts.instagram, filled.instagram],
   ];
-  for (const [label, value] of fields) {
-    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  for (const [name, value] of textFields) {
+    fireEvent.change(screen.getByRole("textbox", { name }), {
+      target: { value },
+    });
   }
-  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  fireEvent.change(screen.getByLabelText(texts.birthDate), {
+    target: { value: filled.birthDate },
+  });
+}
+
+function fillAndSubmit(values: Partial<ContactRequest> = {}) {
+  fill(values);
+  fireEvent.click(screen.getByRole("button", { name: texts.send }));
 }
 
 describe("ContactForm", () => {
-  it("asks for the personal details, all required", () => {
-    render(<ContactForm {...props} onSend={vi.fn()} />);
+  it("requires all fields but the date of birth", () => {
+    render(<ContactForm texts={texts} onSend={vi.fn()} />);
 
-    expect(screen.getByRole("textbox", { name: "First name" })).toBeRequired();
-    expect(screen.getByRole("textbox", { name: "Surname" })).toBeRequired();
-    expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute(
-      "type",
-      "email",
-    );
-    expect(screen.getByRole("combobox", { name: "Country" })).toBeRequired();
-    expect(screen.getByLabelText("Date of birth")).toHaveAttribute(
+    expect(screen.getByRole("textbox", { name: texts.name })).toBeRequired();
+    expect(screen.getByRole("textbox", { name: texts.surname })).toBeRequired();
+    expect(screen.getByRole("textbox", { name: texts.email })).toBeRequired();
+    expect(
+      screen.getByRole("textbox", { name: texts.instagram }),
+    ).toBeRequired();
+    expect(screen.getByLabelText(texts.birthDate)).not.toBeRequired();
+    expect(screen.getByLabelText(texts.birthDate)).toHaveAttribute(
       "type",
       "date",
     );
   });
 
-  it("starts with no country and with the page language", () => {
-    render(<ContactForm {...props} onSend={vi.fn()} />);
+  it("marks the required fields with a * that screen readers skip", () => {
+    render(<ContactForm texts={texts} onSend={vi.fn()} />);
 
-    expect(screen.getByRole("combobox", { name: "Country" })).toHaveValue("");
+    expect(screen.getByText(texts.requiredNote)).toBeInTheDocument();
+    const marks = screen.getAllByText("*");
+    expect(marks).toHaveLength(4);
+    for (const mark of marks) {
+      expect(mark).toHaveAttribute("aria-hidden", "true");
+    }
+  });
+
+  it("explains what to write in the Instagram field", () => {
+    render(<ContactForm texts={texts} onSend={vi.fn()} />);
+
     expect(
-      screen.getByRole("combobox", { name: "Preferred language" }),
-    ).toHaveValue("en");
+      screen.getByRole("textbox", { name: texts.instagram }),
+    ).toHaveAccessibleDescription(texts.instagramHint);
   });
 
   it("sends what the visitor wrote and then thanks them", async () => {
     const onSend = vi.fn().mockResolvedValue(undefined);
-    render(<ContactForm {...props} onSend={onSend} />);
+    render(<ContactForm texts={texts} onSend={onSend} />);
 
     fillAndSubmit();
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      props.texts.sent,
-    );
+    expect(await screen.findByRole("status")).toHaveTextContent(texts.sent);
     expect(onSend).toHaveBeenCalledWith(request);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("sends the details without a date of birth", async () => {
+    const onSend = vi.fn().mockResolvedValue(undefined);
+    render(<ContactForm texts={texts} onSend={onSend} />);
+
+    fillAndSubmit({ birthDate: "" });
+
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(onSend).toHaveBeenCalledWith({ ...request, birthDate: "" });
+  });
+
   it("disables the button while the details are on their way", async () => {
     render(
-      <ContactForm {...props} onSend={() => new Promise<void>(() => {})} />,
+      <ContactForm texts={texts} onSend={() => new Promise<void>(() => {})} />,
     );
 
     fillAndSubmit();
 
     expect(
-      await screen.findByRole("button", { name: "Sending…" }),
+      await screen.findByRole("button", { name: texts.sending }),
     ).toBeDisabled();
   });
 
@@ -110,71 +113,73 @@ describe("ContactForm", () => {
     const onSend = vi
       .fn()
       .mockRejectedValue(new InvalidContactRequestError(["birthDate"]));
-    render(<ContactForm {...props} onSend={onSend} />);
+    render(<ContactForm texts={texts} onSend={onSend} />);
 
     fillAndSubmit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      props.texts.invalid,
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(texts.invalid);
   });
 
   it("shows an error and keeps the form when sending fails", async () => {
     const onSend = vi.fn().mockRejectedValue(new Error("offline"));
-    render(<ContactForm {...props} onSend={onSend} />);
+    render(<ContactForm texts={texts} onSend={onSend} />);
 
     fillAndSubmit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      props.texts.failed,
-    );
-    expect(screen.getByLabelText("Surname")).toHaveValue(request.surname);
-    expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
+    expect(await screen.findByRole("alert")).toHaveTextContent(texts.failed);
+    expect(
+      screen.getByRole("textbox", { name: texts.surname }),
+    ).toHaveValue(request.surname);
+    expect(screen.getByRole("button", { name: texts.send })).toBeEnabled();
   });
 
-  describe("email format", () => {
+  describe.each([
+    { field: "email", label: texts.email, wrong: "ada@example", right: "ada@example.com", message: texts.emailInvalid },
+    { field: "instagram", label: texts.instagram, wrong: "ada lovelace", right: "@ada", message: texts.instagramInvalid },
+  ] as const)("$field format", ({ field, label, wrong, right, message }) => {
     it("shows the error under the field when the visitor leaves it", () => {
-      render(<ContactForm {...props} onSend={vi.fn()} />);
-      const email = screen.getByRole("textbox", { name: "Email" });
+      render(<ContactForm texts={texts} onSend={vi.fn()} />);
+      const input = screen.getByRole("textbox", { name: label });
 
-      fireEvent.change(email, { target: { value: "ada@example" } });
-      fireEvent.blur(email);
+      fireEvent.change(input, { target: { value: wrong } });
+      fireEvent.blur(input);
 
-      expect(email).toBeInvalid();
-      expect(email).toHaveAccessibleDescription(props.texts.emailInvalid);
+      expect(input).toHaveAttribute("aria-invalid", "true");
+      expect(screen.getByText(message)).toBeInTheDocument();
+      expect(input).toHaveAccessibleDescription(
+        expect.stringContaining(message),
+      );
     });
 
     it("shows no error for an empty field that the visitor only visits", () => {
-      render(<ContactForm {...props} onSend={vi.fn()} />);
-      const email = screen.getByRole("textbox", { name: "Email" });
+      render(<ContactForm texts={texts} onSend={vi.fn()} />);
 
-      fireEvent.blur(email);
+      fireEvent.blur(screen.getByRole("textbox", { name: label }));
 
-      expect(email).not.toHaveAttribute("aria-invalid", "true");
-      expect(screen.queryByText(props.texts.emailInvalid)).not.toBeInTheDocument();
+      expect(screen.queryByText(message)).not.toBeInTheDocument();
     });
 
-    it("removes the error as soon as the address is fixed", () => {
-      render(<ContactForm {...props} onSend={vi.fn()} />);
-      const email = screen.getByRole("textbox", { name: "Email" });
-      fireEvent.change(email, { target: { value: "ada@" } });
-      fireEvent.blur(email);
+    it("removes the error as soon as the value is fixed", () => {
+      render(<ContactForm texts={texts} onSend={vi.fn()} />);
+      const input = screen.getByRole("textbox", { name: label });
+      fireEvent.change(input, { target: { value: wrong } });
+      fireEvent.blur(input);
 
-      fireEvent.change(email, { target: { value: "ada@example.com" } });
+      fireEvent.change(input, { target: { value: right } });
 
-      expect(email).toHaveAttribute("aria-invalid", "false");
-      expect(screen.queryByText(props.texts.emailInvalid)).not.toBeInTheDocument();
+      expect(input).toHaveAttribute("aria-invalid", "false");
+      expect(screen.queryByText(message)).not.toBeInTheDocument();
     });
 
-    it("sends nothing and focuses the field when the address is wrong", () => {
+    it("sends nothing and focuses the field when the value is wrong", () => {
       const onSend = vi.fn();
-      render(<ContactForm {...props} onSend={onSend} />);
+      render(<ContactForm texts={texts} onSend={onSend} />);
 
-      fillAndSubmit("ada@example");
+      fillAndSubmit({ [field]: wrong });
 
       expect(onSend).not.toHaveBeenCalled();
-      expect(screen.getByRole("textbox", { name: "Email" })).toHaveFocus();
-      expect(screen.getByText(props.texts.emailInvalid)).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: label })).toHaveFocus();
+      expect(screen.getByText(message)).toBeInTheDocument();
     });
   });
 });

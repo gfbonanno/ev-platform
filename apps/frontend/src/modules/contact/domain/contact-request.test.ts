@@ -11,9 +11,8 @@ const valid: ContactRequest = {
   name: "Ada",
   surname: "Lovelace",
   email: "ada@example.com",
-  country: "CZ",
-  language: "cs",
   birthDate: "1990-05-31",
+  instagram: "@ada.lovelace",
 };
 
 describe("invalidContactFields", () => {
@@ -21,23 +20,26 @@ describe("invalidContactFields", () => {
     expect(invalidContactFields(valid, today)).toEqual([]);
   });
 
-  it("finds the blank fields, in form order", () => {
+  it("accepts a request without a birth date", () => {
+    expect(invalidContactFields({ ...valid, birthDate: "" }, today)).toEqual(
+      [],
+    );
+  });
+
+  it("finds the blank required fields, in form order", () => {
     const blank: ContactRequest = {
       name: " ",
       surname: "",
       email: "",
-      country: "",
-      language: "",
       birthDate: "",
+      instagram: "",
     };
 
     expect(invalidContactFields(blank, today)).toEqual([
       "name",
       "surname",
       "email",
-      "country",
-      "language",
-      "birthDate",
+      "instagram",
     ]);
   });
 
@@ -47,16 +49,10 @@ describe("invalidContactFields", () => {
     ]);
   });
 
-  it("finds a country that is not an ISO code", () => {
-    expect(invalidContactFields({ ...valid, country: "XX" }, today)).toEqual([
-      "country",
-    ]);
-  });
-
-  it("finds a language that is not a two-letter code", () => {
+  it("finds an Instagram profile that is not a username or a link", () => {
     expect(
-      invalidContactFields({ ...valid, language: "Czech" }, today),
-    ).toEqual(["language"]);
+      invalidContactFields({ ...valid, instagram: "ada lovelace" }, today),
+    ).toEqual(["instagram"]);
   });
 
   it.each(["2026-12-13", "2030-01-01", "2001-02-30", "31/05/1990"])(

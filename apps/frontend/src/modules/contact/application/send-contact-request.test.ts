@@ -12,9 +12,8 @@ const request: ContactRequest = {
   name: "Ada",
   surname: "Lovelace",
   email: "ada@example.com",
-  country: "CZ",
-  language: "cs",
   birthDate: "1990-05-31",
+  instagram: "@ada.lovelace",
 };
 
 function recordingGateway() {

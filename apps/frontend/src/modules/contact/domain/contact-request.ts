@@ -1,16 +1,14 @@
-import { isCountryCode } from "./country";
+import { isInstagramProfile } from "./instagram";
 
-/** The details a visitor leaves so the team can send the instructions. */
+/** The details a visitor leaves so the team can send more information. */
 export type ContactRequest = {
   name: string;
   surname: string;
   email: string;
-  /** ISO 3166-1 alpha-2 code, for example "CZ". */
-  country: string;
-  /** ISO 639-1 code of the language for the reply, for example "cs". */
-  language: string;
-  /** ISO date, for example "1990-05-31". */
+  /** ISO date, for example "1990-05-31", or "" when the visitor leaves it out. */
   birthDate: string;
+  /** An @username or a link to the profile. */
+  instagram: string;
 };
 
 export type ContactField = keyof ContactRequest;
@@ -19,9 +17,8 @@ const FIELDS: readonly ContactField[] = [
   "name",
   "surname",
   "email",
-  "country",
-  "language",
   "birthDate",
+  "instagram",
 ];
 
 /**
@@ -30,7 +27,6 @@ const FIELDS: readonly ContactField[] = [
  * Only the email that the team sends proves that the address exists.
  */
 const EMAIL_ADDRESS = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
-const LANGUAGE_CODE = /^[a-z]{2}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Whether the text, without the spaces around it, looks like an address. */
@@ -53,18 +49,17 @@ function isValid(field: ContactField, value: string, today: Date): boolean {
   switch (field) {
     case "email":
       return isEmailAddress(text);
-    case "country":
-      return isCountryCode(text);
-    case "language":
-      return LANGUAGE_CODE.test(text);
     case "birthDate":
-      return isPastDate(text, today);
+      // Optional: empty, or a real day in the past.
+      return text === "" || isPastDate(text, today);
+    case "instagram":
+      return isInstagramProfile(text);
     default:
       return text.length > 0;
   }
 }
 
-/** The fields that are blank or not valid, in form order. */
+/** The fields that are missing or not valid, in form order. */
 export function invalidContactFields(
   request: ContactRequest,
   today: Date,
