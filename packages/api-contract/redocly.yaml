@@ -1,0 +1,5 @@
+extends:
+  - recommended
+rules:
+  # The only server is the local backend. Deployed URLs come later.
+  no-server-example.com: off

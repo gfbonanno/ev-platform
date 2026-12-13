@@ -1,0 +1,46 @@
+post:
+  operationId: createContactRequest
+  summary: Store a contact request
+  description: |
+    Stores the contact form as a `pending` request. A later step sends the
+    team an email about it.
+
+    The contract checks types and lengths. The backend also checks these
+    rules, the same ones as the frontend form, and answers `400` when one
+    fails: `name` and `surname` are not blank, `email` looks like an address,
+    `birthDate` is empty or a real day before today, and `instagram` is an
+    @username or a link to an Instagram profile.
+  tags:
+    - contact
+  # Public: any visitor can send the contact form.
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/create-contact-request.yaml
+        example:
+          name: Ada
+          surname: Lovelace
+          email: ada@example.cz
+          birthDate: '1990-05-31'
+          instagram: '@ada.lovelace'
+  responses:
+    '201':
+      description: The request is stored.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/contact-request-created.yaml
+    '400':
+      description: The body is not valid. Each message names its field.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/validation-error.yaml
+          example:
+            message:
+              - 'email: is missing or not valid'
+            error: Bad Request
+            statusCode: 400

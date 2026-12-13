@@ -1,0 +1,25 @@
+type: object
+description: The error body that NestJS sends for a 400 Bad Request.
+required:
+  - message
+  - error
+  - statusCode
+properties:
+  message:
+    description: |
+      For an invalid field, one message per problem, in the form
+      "<field>: <reason>". For a body that is not valid JSON, one message
+      from the JSON parser.
+    oneOf:
+      - type: array
+        items:
+          type: string
+      - type: string
+  error:
+    type: string
+    examples:
+      - Bad Request
+  statusCode:
+    type: integer
+    examples:
+      - 400

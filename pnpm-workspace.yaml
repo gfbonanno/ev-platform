@@ -5,3 +5,11 @@ packages:
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # Optional native add-ons that Testcontainers pulls in through ssh2.
+  # The pure JavaScript fallbacks are enough for tests.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
+  # Orval bundles its config with esbuild. The platform binary comes from an
+  # optional dependency, so the install script is not needed.
+  esbuild: false
