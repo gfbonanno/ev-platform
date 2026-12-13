@@ -1,0 +1,47 @@
+name: API contract CI
+
+on:
+  pull_request:
+    paths:
+      - "packages/api-contract/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/api-contract-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/api-contract/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/api-contract-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/api-contract
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable pnpm through Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint the OpenAPI contract
+        run: pnpm lint
+
+      # Fails when someone changed the YAML without regenerating the code,
+      # or edited the generated code by hand.
+      - name: Make sure that the generated code matches the contract
+        run: pnpm check:generated
+
+      - name: Build
+        run: pnpm build

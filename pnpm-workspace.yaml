@@ -10,3 +10,6 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  # Orval bundles its config with esbuild. The platform binary comes from an
+  # optional dependency, so the install script is not needed.
+  esbuild: false

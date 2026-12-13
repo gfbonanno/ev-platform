@@ -1,0 +1,20 @@
+openapi: 3.1.0
+info:
+  title: EV Platform API
+  version: 0.1.0
+  description: |
+    The HTTP contract between the frontend and the backend. Write the
+    contract here first. The backend validates requests with the Zod schemas
+    that `pnpm --filter @ev-platform/api-contract generate` creates from it.
+  license:
+    name: UNLICENSED
+    identifier: UNLICENSED
+servers:
+  - url: http://localhost:3001
+    description: Local backend
+tags:
+  - name: contact
+    description: Contact requests that visitors send through the contact form.
+paths:
+  /contact-requests:
+    $ref: ./paths/contact-requests.yaml

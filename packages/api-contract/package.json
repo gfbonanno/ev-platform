@@ -1,0 +1,38 @@
+{
+  "name": "@ev-platform/api-contract",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenAPI contract of the EV Platform API, with the Zod schemas generated from it.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./openapi.yaml": "./build/openapi.yaml"
+  },
+  "files": [
+    "dist",
+    "build",
+    "openapi"
+  ],
+  "scripts": {
+    "lint": "redocly lint openapi/openapi.yaml",
+    "bundle": "redocly bundle openapi/openapi.yaml --output build/openapi.yaml",
+    "generate": "pnpm bundle && orval --config orval.config.ts && prettier --write src/generated",
+    "check:generated": "pnpm generate && git diff --exit-code -- src/generated",
+    "build": "pnpm bundle && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.91.0",
+    "@types/node": "^24.19.4",
+    "orval": "^8.53.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3"
+  }
+}

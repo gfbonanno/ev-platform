@@ -1,0 +1,37 @@
+type: object
+description: The fields of the frontend contact form.
+required:
+  - name
+  - surname
+  - email
+  - instagram
+properties:
+  name:
+    type: string
+    maxLength: 120
+    examples:
+      - Ada
+  surname:
+    type: string
+    maxLength: 120
+    examples:
+      - Lovelace
+  email:
+    type: string
+    maxLength: 254
+    examples:
+      - ada@example.cz
+  birthDate:
+    type:
+      - string
+      - 'null'
+    maxLength: 10
+    description: ISO date "YYYY-MM-DD", or "" or null when the visitor leaves it out.
+    examples:
+      - '1990-05-31'
+  instagram:
+    type: string
+    maxLength: 255
+    description: An @username or a link to the profile.
+    examples:
+      - '@ada.lovelace'
