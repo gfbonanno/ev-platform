@@ -27,6 +27,7 @@
     "name": "Jméno",
     "surname": "Příjmení",
     "email": "E-mail",
+    "emailInvalid": "Zadejte platnou e-mailovou adresu, například jmeno@example.com.",
     "country": "Země",
     "countryPlaceholder": "Vyberte svou zemi",
     "language": "Preferovaný jazyk",

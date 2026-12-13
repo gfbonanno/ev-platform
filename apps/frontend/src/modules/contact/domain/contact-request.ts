@@ -24,10 +24,19 @@ const FIELDS: readonly ContactField[] = [
   "birthDate",
 ];
 
-/** Something, an "@", something, a dot, something. The team checks the rest. */
-const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/**
+ * A local part, an "@", one or more domain labels separated by single dots,
+ * and a top-level domain of at least two letters: "ada@mail.example.cz".
+ * Only the email that the team sends proves that the address exists.
+ */
+const EMAIL_ADDRESS = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
 const LANGUAGE_CODE = /^[a-z]{2}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Whether the text, without the spaces around it, looks like an address. */
+export function isEmailAddress(value: string): boolean {
+  return EMAIL_ADDRESS.test(value.trim());
+}
 
 /** A real calendar day before today. ISO dates compare as plain text. */
 function isPastDate(value: string, today: Date): boolean {
@@ -43,7 +52,7 @@ function isValid(field: ContactField, value: string, today: Date): boolean {
   const text = value.trim();
   switch (field) {
     case "email":
-      return EMAIL_ADDRESS.test(text);
+      return isEmailAddress(text);
     case "country":
       return isCountryCode(text);
     case "language":

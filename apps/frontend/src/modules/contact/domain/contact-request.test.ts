@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { invalidContactFields, type ContactRequest } from "./contact-request";
+import {
+  invalidContactFields,
+  isEmailAddress,
+  type ContactRequest,
+} from "./contact-request";
 
 const today = new Date("2026-12-13T10:00:00Z");
 
@@ -63,4 +67,29 @@ describe("invalidContactFields", () => {
       ]);
     },
   );
+});
+
+describe("isEmailAddress", () => {
+  it.each([
+    "ada@example.com",
+    "ada.lovelace+course@mail.example.cz",
+    " ada@example.com ",
+  ])("accepts %s", (email) => {
+    expect(isEmailAddress(email)).toBe(true);
+  });
+
+  it.each([
+    "",
+    "ada",
+    "ada@",
+    "@example.com",
+    "ada@example",
+    "ada@example.c",
+    "ada@.example.com",
+    "ada@example..com",
+    "ada@exa mple.com",
+    "ada@@example.com",
+  ])("rejects %j", (email) => {
+    expect(isEmailAddress(email)).toBe(false);
+  });
 });
