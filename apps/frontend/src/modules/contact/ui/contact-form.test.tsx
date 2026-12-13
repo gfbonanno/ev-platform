@@ -9,6 +9,7 @@ const props: Omit<ContactFormProps, "onSend"> = {
     name: "First name",
     surname: "Surname",
     email: "Email",
+    emailInvalid: "Enter a valid email address.",
     country: "Country",
     countryPlaceholder: "Choose your country",
     language: "Preferred language",
@@ -39,11 +40,11 @@ const request: ContactRequest = {
   birthDate: "1990-05-31",
 };
 
-function fillAndSubmit() {
+function fillAndSubmit(email = request.email) {
   const fields: [string, string][] = [
     ["First name", request.name],
     ["Surname", request.surname],
-    ["Email", request.email],
+    ["Email", email],
     ["Country", request.country],
     ["Preferred language", request.language],
     ["Date of birth", request.birthDate],
@@ -129,5 +130,51 @@ describe("ContactForm", () => {
     );
     expect(screen.getByLabelText("Surname")).toHaveValue(request.surname);
     expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
+  });
+
+  describe("email format", () => {
+    it("shows the error under the field when the visitor leaves it", () => {
+      render(<ContactForm {...props} onSend={vi.fn()} />);
+      const email = screen.getByRole("textbox", { name: "Email" });
+
+      fireEvent.change(email, { target: { value: "ada@example" } });
+      fireEvent.blur(email);
+
+      expect(email).toBeInvalid();
+      expect(email).toHaveAccessibleDescription(props.texts.emailInvalid);
+    });
+
+    it("shows no error for an empty field that the visitor only visits", () => {
+      render(<ContactForm {...props} onSend={vi.fn()} />);
+      const email = screen.getByRole("textbox", { name: "Email" });
+
+      fireEvent.blur(email);
+
+      expect(email).not.toHaveAttribute("aria-invalid", "true");
+      expect(screen.queryByText(props.texts.emailInvalid)).not.toBeInTheDocument();
+    });
+
+    it("removes the error as soon as the address is fixed", () => {
+      render(<ContactForm {...props} onSend={vi.fn()} />);
+      const email = screen.getByRole("textbox", { name: "Email" });
+      fireEvent.change(email, { target: { value: "ada@" } });
+      fireEvent.blur(email);
+
+      fireEvent.change(email, { target: { value: "ada@example.com" } });
+
+      expect(email).toHaveAttribute("aria-invalid", "false");
+      expect(screen.queryByText(props.texts.emailInvalid)).not.toBeInTheDocument();
+    });
+
+    it("sends nothing and focuses the field when the address is wrong", () => {
+      const onSend = vi.fn();
+      render(<ContactForm {...props} onSend={onSend} />);
+
+      fillAndSubmit("ada@example");
+
+      expect(onSend).not.toHaveBeenCalled();
+      expect(screen.getByRole("textbox", { name: "Email" })).toHaveFocus();
+      expect(screen.getByText(props.texts.emailInvalid)).toBeInTheDocument();
+    });
   });
 });

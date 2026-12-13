@@ -27,6 +27,7 @@
     "name": "First name",
     "surname": "Surname",
     "email": "Email",
+    "emailInvalid": "Enter a valid email address, for example name@example.com.",
     "country": "Country",
     "countryPlaceholder": "Choose your country",
     "language": "Preferred language",
