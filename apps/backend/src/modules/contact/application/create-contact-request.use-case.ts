@@ -1,4 +1,6 @@
 import { Clock } from '../../../shared/clock.js';
+import type { DomainEventPublisher } from '../../../shared/events/domain-event.js';
+import { ContactRequestCreatedEvent } from '../domain/contact-request-created.event.js';
 import {
   ContactRequest,
   NewContactRequest,
@@ -10,13 +12,15 @@ export interface CreateContactRequestResult {
 }
 
 /**
- * Stores a contact request from the form. Step 2 hooks the email in here,
- * after the request is saved.
+ * Stores a contact request from the form, then publishes
+ * ContactRequestCreatedEvent. The team email is sent from that event, after
+ * this use case returns, so the visitor never waits for SMTP.
  */
 export class CreateContactRequestUseCase {
   constructor(
     private readonly repository: ContactRequestRepository,
     private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
   ) {}
 
   async execute(input: NewContactRequest): Promise<CreateContactRequestResult> {
@@ -26,6 +30,7 @@ export class CreateContactRequestUseCase {
     });
 
     await this.repository.save(request);
+    this.events.publish(new ContactRequestCreatedEvent(request.id));
 
     return { id: request.id };
   }

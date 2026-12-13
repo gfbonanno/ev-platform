@@ -18,5 +18,17 @@ services:
       timeout: 5s
       retries: 10
 
+  # Local SMTP server with a web inbox. The backend sends the team emails
+  # here in development: open http://localhost:8026 to read them.
+  # The host ports differ from Mailpit's defaults (1025, 8025), so they do
+  # not clash with another project's Mailpit.
+  mailpit:
+    image: axllent/mailpit:v1.20
+    container_name: ev-platform-mailpit
+    restart: unless-stopped
+    ports:
+      - "1026:1025"
+      - "8026:8025"
+
 volumes:
   mysql-data:

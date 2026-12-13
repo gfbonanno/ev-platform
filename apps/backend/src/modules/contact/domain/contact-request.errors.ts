@@ -7,3 +7,11 @@ export class InvalidContactRequestError extends Error {
     this.name = 'InvalidContactRequestError';
   }
 }
+
+/** The team email for this request is already sent. */
+export class ContactRequestEmailAlreadySentError extends Error {
+  constructor(readonly id: string) {
+    super(`The team email for contact request ${id} is already sent.`);
+    this.name = 'ContactRequestEmailAlreadySentError';
+  }
+}

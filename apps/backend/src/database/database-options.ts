@@ -8,6 +8,12 @@ export interface DatabaseConfig {
    * without TLS. Turn it on only for local Docker and test databases.
    */
   allowPublicKeyRetrieval?: boolean;
+  /**
+   * Connects with TLS and checks the server certificate. RDS requires it.
+   * The container image trusts the RDS certificate authority through
+   * NODE_EXTRA_CA_CERTS.
+   */
+  tls?: boolean;
 }
 
 /**
@@ -21,21 +27,7 @@ export function databaseOptions(config: DatabaseConfig): DataSourceOptions {
     timezone: 'Z',
     synchronize: false,
     migrations,
+    ...(config.tls ? { ssl: { rejectUnauthorized: true } } : {}),
     extra: { allowPublicKeyRetrieval: config.allowPublicKeyRetrieval ?? false },
-  };
-}
-
-/** Reads the database configuration from environment variables. */
-export function databaseConfigFromEnv(
-  get: (key: string) => string | undefined,
-): DatabaseConfig {
-  const url = get('DATABASE_URL');
-  if (!url) {
-    throw new Error('DATABASE_URL is not set. Copy .env.example to .env.');
-  }
-  return {
-    url,
-    allowPublicKeyRetrieval:
-      get('DATABASE_ALLOW_PUBLIC_KEY_RETRIEVAL') === 'true',
   };
 }

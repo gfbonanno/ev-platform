@@ -1,0 +1,34 @@
+# The backend in the ev-platform namespace. The deploy workflow sets the
+# image, the host name, the certificate, and the settings from GitHub
+# variables before it applies this; see deploy/README.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ev-platform
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: backend
+      app.kubernetes.io/part-of: ev-platform
+    includeSelectors: false
+
+resources:
+  - service-account.yaml
+  - external-secrets.yaml
+  - service.yaml
+  - ingress.yaml
+  - migration-job.yaml
+  - deployment.yaml
+
+configMapGenerator:
+  - name: backend-config
+    envs:
+      - backend.env
+    options:
+      labels:
+        app.kubernetes.io/component: config
+
+images:
+  - name: backend
+    newName: backend
+    newTag: replaced-by-the-deploy-workflow

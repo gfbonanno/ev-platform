@@ -6,6 +6,8 @@ on:
       - "apps/backend/**"
       - "packages/api-contract/**"
       - "pnpm-lock.yaml"
+      - ".dockerignore"
+      - "deploy/k8s/**"
       - ".github/workflows/backend-ci.yml"
   push:
     branches: [main]
@@ -13,6 +15,8 @@ on:
       - "apps/backend/**"
       - "packages/api-contract/**"
       - "pnpm-lock.yaml"
+      - ".dockerignore"
+      - "deploy/k8s/**"
       - ".github/workflows/backend-ci.yml"
 
 permissions:
@@ -54,3 +58,68 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  # Builds the production image and runs it as Kubernetes will: migrations
+  # first, then the app with a read-only root filesystem.
+  image:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: ev_platform
+          MYSQL_USER: ev
+          MYSQL_PASSWORD: ev
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.20
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/backend/Dockerfile
+          tags: ev-platform-backend:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test the image
+        env:
+          IMAGE: ev-platform-backend:ci
+          DOCKER_NETWORK: --network host
+          DATABASE_URL: mysql://ev:ev@127.0.0.1:3306/ev_platform
+          SMTP_URL: smtp://127.0.0.1:1025
+          MAILPIT_API: http://127.0.0.1:8025
+        run: apps/backend/scripts/smoke-test-image.sh
+
+  # Renders the Kubernetes manifests and checks them against the schemas of
+  # Kubernetes 1.36 and of the External Secrets resources.
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render and validate the manifests
+        run: |
+          kubectl kustomize deploy/k8s/backend > "$RUNNER_TEMP/backend.yaml"
+          docker run --rm -v "$RUNNER_TEMP":/m ghcr.io/yannh/kubeconform:v0.7.0-alpine \
+            -strict -summary -kubernetes-version 1.36.0 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            /m/backend.yaml
+

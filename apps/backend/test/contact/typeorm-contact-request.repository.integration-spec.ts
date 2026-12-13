@@ -1,8 +1,6 @@
 import { DataSource } from 'typeorm';
-import {
-  databaseConfigFromEnv,
-  databaseOptions,
-} from '../../src/database/database-options.js';
+import { resolveDatabaseConfig } from '../../src/database/database-config.js';
+import { databaseOptions } from '../../src/database/database-options.js';
 import { ContactRequestOrmEntity } from '../../src/modules/contact/infrastructure/contact-request.orm-entity.js';
 import { TypeOrmContactRequestRepository } from '../../src/modules/contact/infrastructure/typeorm-contact-request.repository.js';
 import { aContactRequest } from '../fixtures/index.js';
@@ -13,7 +11,7 @@ describe('TypeOrmContactRequestRepository (integration)', () => {
 
   beforeAll(async () => {
     dataSource = new DataSource({
-      ...databaseOptions(databaseConfigFromEnv((key) => process.env[key])),
+      ...databaseOptions(resolveDatabaseConfig((key) => process.env[key])),
       entities: [ContactRequestOrmEntity],
     });
     await dataSource.initialize();
@@ -82,5 +80,30 @@ describe('TypeOrmContactRequestRepository (integration)', () => {
 
   it('given an unknown id, when a request is found by id, should return null', async () => {
     expect(await repository.findById(repository.nextId())).toBeNull();
+  });
+
+  it('given a saved pending request, when it is marked sent and saved again, should update the same row', async () => {
+    const request = aContactRequest({ id: repository.nextId() });
+    await repository.save(request);
+
+    request.markEmailSent();
+    await repository.save(request);
+    const found = await repository.findById(request.id);
+
+    expect(found?.toProps()).toEqual(request.toProps());
+    const [row] = await dataSource.query<Array<{ total: number | string }>>(
+      'SELECT COUNT(*) AS total FROM contact_requests',
+    );
+    expect(Number(row.total)).toBe(1);
+  });
+
+  it('given a failed send, when the request is saved, should store the failed status', async () => {
+    const request = aContactRequest({ id: repository.nextId() });
+    request.markEmailFailed();
+
+    await repository.save(request);
+    const found = await repository.findById(request.id);
+
+    expect(found?.status).toBe('failed');
   });
 });

@@ -1,0 +1,17 @@
+# Only what the backend image needs goes to the Docker build.
+**/node_modules
+**/dist
+**/build
+**/.env
+**/.env.*
+!**/.env.example
+**/coverage
+**/.turbo
+.git
+.github
+.vscode
+infra
+apps/frontend
+apps/backend/test
+**/*.spec.ts
+**/*.integration-spec.ts

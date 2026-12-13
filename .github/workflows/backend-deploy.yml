@@ -1,0 +1,137 @@
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/backend/**"
+      - "packages/api-contract/**"
+      - "pnpm-lock.yaml"
+      - ".dockerignore"
+      - "deploy/k8s/**"
+      - ".github/workflows/backend-deploy.yml"
+  workflow_dispatch:
+
+# One deploy at a time, and never cancel one halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: eu-central-1
+  CLUSTER_NAME: ev-platform-production
+  NAMESPACE: ev-platform
+  ECR_REPOSITORY: ev-platform/backend
+
+jobs:
+  deploy:
+    # Skipped until the infrastructure exists and the variables are set:
+    # see deploy/README.md.
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    # The deploy role trusts only jobs in this environment.
+    environment:
+      name: production
+      url: https://${{ vars.API_DOMAIN }}
+    env:
+      API_DOMAIN: ${{ vars.API_DOMAIN }}
+      API_CERTIFICATE_ARN: ${{ vars.API_CERTIFICATE_ARN }}
+      CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+      MAIL_FROM: ${{ vars.MAIL_FROM }}
+      CONTACT_TEAM_EMAIL: ${{ vars.CONTACT_TEAM_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the deploy variables
+        run: |
+          missing=0
+          for name in API_DOMAIN API_CERTIFICATE_ARN CORS_ORIGINS MAIL_FROM CONTACT_TEAM_EMAIL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Set the GitHub variable $name. See deploy/README.md."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      # The image is tagged with the commit, once: the repository refuses
+      # to overwrite a tag.
+      - name: Build and push the arm64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/backend/Dockerfile
+          platforms: linux/arm64
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Connect to the cluster
+        run: aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION"
+
+      - name: Render the manifests
+        working-directory: deploy/k8s/backend
+        env:
+          IMAGE_NAME: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          # Settings from GitHub variables replace the placeholders.
+          grep -vE '^(CORS_ORIGINS|MAIL_FROM|CONTACT_TEAM_EMAIL)=' backend.env > backend.env.new
+          printf 'CORS_ORIGINS=%s\nMAIL_FROM=%s\nCONTACT_TEAM_EMAIL=%s\n' \
+            "$CORS_ORIGINS" "$MAIL_FROM" "$CONTACT_TEAM_EMAIL" >> backend.env.new
+          mv backend.env.new backend.env
+
+          export INGRESS_PATCH="$(jq -n --arg host "$API_DOMAIN" --arg arn "$API_CERTIFICATE_ARN" '[
+            {op: "replace", path: "/spec/rules/0/host", value: $host},
+            {op: "replace", path: "/metadata/annotations/alb.ingress.kubernetes.io~1certificate-arn", value: $arn}
+          ]')"
+          yq -i '
+            .images[0].newName = strenv(IMAGE_NAME) |
+            .images[0].newTag = strenv(IMAGE_TAG) |
+            .patches += [{"target": {"kind": "Ingress", "name": "backend"}, "patch": strenv(INGRESS_PATCH)}]
+          ' kustomization.yaml
+          kubectl kustomize . > "$RUNNER_TEMP/backend.yaml"
+
+      - name: Apply the configuration and wait for the secrets
+        run: |
+          kubectl apply -f "$RUNNER_TEMP/backend.yaml" -l app.kubernetes.io/component=config
+          kubectl wait externalsecret --all -n "$NAMESPACE" --for=condition=Ready --timeout=180s
+
+      - name: Run the database migrations
+        run: |
+          kubectl delete job backend-migrate -n "$NAMESPACE" --ignore-not-found --wait
+          kubectl apply -f "$RUNNER_TEMP/backend.yaml" -l app.kubernetes.io/component=migration
+          for _ in $(seq 1 120); do
+            succeeded=$(kubectl get job backend-migrate -n "$NAMESPACE" -o jsonpath='{.status.succeeded}')
+            failed=$(kubectl get job backend-migrate -n "$NAMESPACE" -o jsonpath='{.status.failed}')
+            if [ "${succeeded:-0}" -ge 1 ] || [ "${failed:-0}" -ge 1 ]; then break; fi
+            sleep 5
+          done
+          kubectl logs job/backend-migrate -n "$NAMESPACE" || true
+          [ "${succeeded:-0}" -ge 1 ] || { echo "::error::The migrations failed or timed out."; exit 1; }
+
+      - name: Roll out the backend
+        run: |
+          kubectl apply -f "$RUNNER_TEMP/backend.yaml" -l app.kubernetes.io/component=server
+          kubectl rollout status deployment/backend -n "$NAMESPACE" --timeout=300s
+
+      - name: Show the load balancer address
+        run: |
+          host=$(kubectl get ingress backend -n "$NAMESPACE" -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+          echo "The load balancer is at ${host:-not ready yet}."
+          echo "Point $API_DOMAIN at it with a CNAME record (or a Route 53 alias)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Load balancer: \`${host:-not ready yet}\`" >> "$GITHUB_STEP_SUMMARY"
