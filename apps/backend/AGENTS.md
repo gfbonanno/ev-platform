@@ -43,3 +43,16 @@ When a task depends on how the app behaves in production - an error users hit, a
 
 - The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
 - Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+
+## Backend code rules
+
+These rules apply to every change in `apps/backend`.
+
+1. Follow the SOLID principles and clean architecture. Dependencies point inward: controllers and infrastructure depend on use cases, use cases depend on domain. The domain layer imports nothing from Nest, the database, or HTTP.
+2. Keep the code modular. Each domain is one Nest module. A module exposes only its public API, and other modules never import its internals.
+3. Scope each domain narrowly. A domain owns one business capability (for example `charging-sessions` or `stations`) and its own entities, use cases, and repository ports. Modules talk through interfaces or events, not shared tables.
+4. Every service and use case has a unit test beside it as `*.spec.ts`. Unit tests mock all dependencies with `vi.fn()` and never touch the network, the database, or Docker.
+5. Every controller has an integration test (IT) in `test/`. An IT sends real HTTP requests to a running Nest app and uses real infrastructure in Docker. Use the MySQL service from `docker-compose.yml` or a Testcontainers MySQL. Use LocalStack only when a feature needs an AWS service.
+6. Use fixtures for test data. Shared builders and factories live in one central folder (`test/fixtures`). Tests import them and do not define their own copies of entities, DTOs, or mocks.
+7. No change without a plan. Before you edit code, write a plan that states the goal, the approach, and a numbered sequence of steps in the order you will do them. Wait for the user to approve the plan. If the scope changes during the work, update the plan first.
+8. Keep every change small and scoped to one concern. Ship each change as its own small pull request (PR). After each change, push the branch and open a PR before you start the next change. Do not stack unrelated work in one PR.
