@@ -28,10 +28,10 @@ describe('Database (integration)', () => {
     expect(rows.map((row) => row.column_name)).toEqual([
       'id',
       'name',
+      'surname',
       'email',
-      'phone',
-      'message',
-      'consent_at',
+      'birth_date',
+      'instagram',
       'status',
       'created_at',
     ]);

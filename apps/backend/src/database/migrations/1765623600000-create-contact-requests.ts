@@ -8,10 +8,10 @@ export class CreateContactRequests1765623600000 implements MigrationInterface {
       CREATE TABLE contact_requests (
         id CHAR(36) NOT NULL,
         name VARCHAR(120) NOT NULL,
+        surname VARCHAR(120) NOT NULL,
         email VARCHAR(254) NOT NULL,
-        phone VARCHAR(32) NULL,
-        message TEXT NOT NULL,
-        consent_at DATETIME(3) NOT NULL,
+        birth_date DATE NULL,
+        instagram VARCHAR(255) NOT NULL,
         status VARCHAR(16) NOT NULL DEFAULT 'pending',
         created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
         PRIMARY KEY (id),
