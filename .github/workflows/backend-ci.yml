@@ -7,6 +7,7 @@ on:
       - "packages/api-contract/**"
       - "pnpm-lock.yaml"
       - ".dockerignore"
+      - "deploy/k8s/**"
       - ".github/workflows/backend-ci.yml"
   push:
     branches: [main]
@@ -15,6 +16,7 @@ on:
       - "packages/api-contract/**"
       - "pnpm-lock.yaml"
       - ".dockerignore"
+      - "deploy/k8s/**"
       - ".github/workflows/backend-ci.yml"
 
 permissions:
@@ -104,4 +106,20 @@ jobs:
           SMTP_URL: smtp://127.0.0.1:1025
           MAILPIT_API: http://127.0.0.1:8025
         run: apps/backend/scripts/smoke-test-image.sh
+
+  # Renders the Kubernetes manifests and checks them against the schemas of
+  # Kubernetes 1.36 and of the External Secrets resources.
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render and validate the manifests
+        run: |
+          kubectl kustomize deploy/k8s/backend > "$RUNNER_TEMP/backend.yaml"
+          docker run --rm -v "$RUNNER_TEMP":/m ghcr.io/yannh/kubeconform:v0.7.0-alpine \
+            -strict -summary -kubernetes-version 1.36.0 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            /m/backend.yaml
 

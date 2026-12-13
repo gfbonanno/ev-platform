@@ -7,7 +7,9 @@ ARG NODE_IMAGE=node:22-alpine
 
 # --- Build: install, build the contract and the backend, then copy the
 # backend with its production dependencies only into /out.
-FROM ${NODE_IMAGE} AS build
+# It runs on the build machine's own platform: the output is JavaScript
+# with no native add-ons, so an arm64 image needs no CPU emulation.
+FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS build
 RUN corepack enable
 WORKDIR /repo
 
