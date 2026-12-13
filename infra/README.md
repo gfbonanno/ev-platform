@@ -9,10 +9,11 @@ Terraform code for the AWS production environment of the EV platform. The backen
 | `bootstrap/` | The S3 bucket for the Terraform state. The GitHub OIDC provider and the `plan` and `deploy` roles for GitHub Actions. | `bootstrap/terraform.tfstate` |
 | `modules/network` | A VPC in two zones with public, private, and database subnets, and one NAT gateway. | None |
 | `modules/database` | RDS MySQL 8.4 with TLS required, and the secret with its connection details. | None |
+| `modules/cluster` | EKS in Auto Mode, its IAM roles and logs, and the access entries for admins and the deploy role. | None |
 | `envs/production/aws/` | The AWS resources of production. | `production/aws/terraform.tfstate` |
 | `envs/production/cluster/` | What runs inside the cluster for the platform. | `production/cluster/terraform.tfstate` |
 
-Modules have no provider or backend configuration: the stacks configure them. The cluster and the `envs/production/cluster` stack arrive in later pull requests.
+Modules have no provider or backend configuration: the stacks configure them. The `envs/production/cluster` stack arrives in a later pull request.
 
 ## Rules
 
@@ -71,3 +72,41 @@ The state bucket does not exist before the first apply. So the first apply keeps
 5. In the GitHub repository, open Environments, and create the environment `production`. Only jobs in this environment can assume the deploy role. If every deploy must wait for your approval, add yourself as a required reviewer.
 
 Later runs of this stack need only `terraform init -backend-config="bucket=$BUCKET"`.
+
+## Apply the production AWS stack
+
+You need the bootstrap stack first. The apply creates billable resources: about $170 to $190 per month in total, of which the EKS control plane is about $73.
+
+1. Copy the example variables and fill in your domain and your own IAM role ARN. Git ignores `terraform.tfvars`.
+
+   ```bash
+   cd infra/envs/production/aws
+   cp terraform.tfvars.example terraform.tfvars
+   ```
+
+2. Create the resources. The cluster takes about 15 minutes.
+
+   ```bash
+   terraform init -backend-config="bucket=$BUCKET"
+   terraform apply
+   ```
+
+3. If your domain is not in Route 53, add the records from `terraform output certificate_validation_records` at your registrar. AWS then issues the certificate, usually within 30 minutes.
+
+4. Put the SMTP login of your email provider into the SMTP secret. Write the JSON in a file outside the repository, then load it:
+
+   ```bash
+   aws secretsmanager put-secret-value \
+     --secret-id "$(terraform output -raw smtp_secret_name)" \
+     --secret-string file://$HOME/smtp-secret.json
+   rm $HOME/smtp-secret.json
+   ```
+
+   The file holds `{"host": "...", "port": "587", "secure": "false", "username": "...", "password": "..."}`.
+
+5. Connect `kubectl` to the cluster:
+
+   ```bash
+   aws eks update-kubeconfig --name "$(terraform output -raw cluster_name)"
+   ```
+
