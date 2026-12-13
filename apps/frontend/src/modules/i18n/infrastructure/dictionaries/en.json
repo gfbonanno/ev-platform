@@ -13,17 +13,13 @@
     "courseLink": "See the course"
   },
   "product": {
-    "buyCourse": "Buy the course",
-    "heroCta": "I want the course",
+    "contactCta": "Contact us",
+    "heroCta": "Ask about the course",
     "audienceEyebrow": "Who it is for",
     "curriculumEyebrow": "Curriculum",
     "curriculumTitle": "What you will work on",
     "testimonials": "Testimonials",
-    "rating": "{rating} of {max} stars",
-    "purchaseEyebrow": "Start today",
-    "includes": "Includes",
-    "pay": "Pay {price}",
-    "pricePlaceholder": "[Price]"
+    "rating": "{rating} of {max} stars"
   },
   "contact": {
     "eyebrow": "Contact us",

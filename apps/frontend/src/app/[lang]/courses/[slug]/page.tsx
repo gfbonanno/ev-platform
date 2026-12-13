@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CONTACT_ANCHOR, ContactSection } from "@/modules/contact";
 import { getDictionary, type Locale } from "@/modules/i18n";
 import {
   findProduct,
@@ -59,11 +60,15 @@ export async function generateMetadata({
 
 export default async function CoursePage({ params }: CoursePageProps) {
   const { locale, product } = await loadRoute(params);
+  const dictionary = getDictionary(locale);
   return (
     <ProductLanding
       product={product}
       locale={locale}
-      texts={getDictionary(locale).product}
-    />
+      texts={dictionary.product}
+      actionHref={`#${CONTACT_ANCHOR}`}
+    >
+      <ContactSection texts={dictionary.contact} />
+    </ProductLanding>
   );
 }

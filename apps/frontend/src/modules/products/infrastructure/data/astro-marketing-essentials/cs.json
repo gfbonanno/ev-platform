@@ -3,8 +3,6 @@
   "name": "Astro Marketing: základy",
   "badge": "Online kurz · Začněte kdykoli",
   "lead": "Naučte se číst horoskop své značky a svého ideálního zákazníka, abyste u každé kampaně zvolili sdělení, kanál i správný okamžik, a to vlastním tempem.",
-  "price": null,
-  "priceNote": "jednorázová platba",
   "audience": {
     "heading": {
       "before": "Pokud spouštíte kampaně a nevíte ",
@@ -47,14 +45,5 @@
       "role": "Studentka kurzu",
       "rating": 5
     }
-  ],
-  "purchase": {
-    "includes": [
-      "[Počet] video modulů",
-      "Šablony ke stažení",
-      "Kalendář spuštění",
-      "[Doživotní přístup]"
-    ],
-    "guarantee": "Bezpečná platba přes Stripe · [Zásady záruky]"
-  }
+  ]
 }

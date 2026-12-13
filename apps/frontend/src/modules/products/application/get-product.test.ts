@@ -8,15 +8,12 @@ const product: Product = {
   name: "Course A",
   badge: "Online course",
   lead: "One sentence about the course.",
-  price: { amount: 100, currency: "EUR" },
-  priceNote: "one payment",
   audience: {
     heading: { before: "If you ", emphasis: "want", after: " to learn." },
     items: ["For you"],
   },
   curriculum: [{ label: "Module 1", title: "Start", description: "Basics." }],
   testimonials: [{ quote: "Very good.", author: "Ana", role: "Student", rating: 5 }],
-  purchase: { includes: ["Videos"], guarantee: "Guarantee" },
 };
 
 /** A fake repository: the use case depends on the port, not on real data. */

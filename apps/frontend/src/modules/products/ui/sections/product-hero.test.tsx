@@ -6,8 +6,8 @@ const props: ProductHeroProps = {
   name: "Course A",
   badge: "Online course",
   lead: "Learn at your own pace.",
-  priceLabel: "€197",
-  ctaLabel: "I want the course",
+  ctaLabel: "Ask about the course",
+  ctaHref: "#contact",
 };
 
 describe("ProductHero", () => {
@@ -26,11 +26,11 @@ describe("ProductHero", () => {
     expect(screen.getByText("Learn at your own pace.")).toBeInTheDocument();
   });
 
-  it("links the call to action, with the price, to the purchase section", () => {
+  it("links the call to action to ctaHref", () => {
     render(<ProductHero {...props} />);
 
     expect(
-      screen.getByRole("link", { name: "I want the course · €197" }),
-    ).toHaveAttribute("href", "#buy");
+      screen.getByRole("link", { name: "Ask about the course" }),
+    ).toHaveAttribute("href", "#contact");
   });
 });

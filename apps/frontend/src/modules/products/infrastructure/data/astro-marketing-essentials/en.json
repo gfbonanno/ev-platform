@@ -3,8 +3,6 @@
   "name": "Astro Marketing Essentials",
   "badge": "Online course · Start any time",
   "lead": "Learn to read the chart of your brand and of your ideal client, so you choose the message, the channel and the moment of each campaign, at your own pace.",
-  "price": null,
-  "priceNote": "one payment",
   "audience": {
     "heading": {
       "before": "If you launch without knowing ",
@@ -47,14 +45,5 @@
       "role": "Course student",
       "rating": 5
     }
-  ],
-  "purchase": {
-    "includes": [
-      "[No.] video modules",
-      "Downloadable templates",
-      "Launch calendar",
-      "[Lifetime access]"
-    ],
-    "guarantee": "Secure payment with Stripe · [Guarantee policy]"
-  }
+  ]
 }

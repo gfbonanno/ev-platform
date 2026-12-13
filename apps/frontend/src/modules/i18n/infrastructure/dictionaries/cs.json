@@ -13,17 +13,13 @@
     "courseLink": "Zobrazit kurz"
   },
   "product": {
-    "buyCourse": "Koupit kurz",
-    "heroCta": "Chci kurz",
+    "contactCta": "Kontaktujte nás",
+    "heroCta": "Zeptejte se na kurz",
     "audienceEyebrow": "Pro koho je",
     "curriculumEyebrow": "Program",
     "curriculumTitle": "Na čem budete pracovat",
     "testimonials": "Reference",
-    "rating": "{rating} z {max} hvězdiček",
-    "purchaseEyebrow": "Začněte ještě dnes",
-    "includes": "Obsahuje",
-    "pay": "Zaplatit {price}",
-    "pricePlaceholder": "[Cena]"
+    "rating": "{rating} z {max} hvězdiček"
   },
   "contact": {
     "eyebrow": "Kontakt",
