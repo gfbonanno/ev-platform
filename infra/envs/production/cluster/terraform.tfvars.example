@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars (git ignores it) and change what you need.
+region      = "eu-central-1"
+environment = "production"

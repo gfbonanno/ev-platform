@@ -11,9 +11,9 @@ Terraform code for the AWS production environment of the EV platform. The backen
 | `modules/database` | RDS MySQL 8.4 with TLS required, and the secret with its connection details. | None |
 | `modules/cluster` | EKS in Auto Mode, its IAM roles and logs, and the access entries for admins and the deploy role. | None |
 | `envs/production/aws/` | The AWS resources of production. | `production/aws/terraform.tfstate` |
-| `envs/production/cluster/` | What runs inside the cluster for the platform. | `production/cluster/terraform.tfstate` |
+| `envs/production/cluster/` | What runs inside the cluster for the platform: External Secrets Operator with its Pod Identity, the `aws-secrets-manager` ClusterSecretStore, the `alb` IngressClass, the app namespace, and the deploy role's Role in it. | `production/cluster/terraform.tfstate` |
 
-Modules have no provider or backend configuration: the stacks configure them. The `envs/production/cluster` stack arrives in a later pull request.
+Modules have no provider or backend configuration: the stacks configure them.
 
 ## Rules
 
@@ -109,4 +109,23 @@ You need the bootstrap stack first. The apply creates billable resources: about 
    ```bash
    aws eks update-kubeconfig --name "$(terraform output -raw cluster_name)"
    ```
+
+## Apply the production cluster stack
+
+You need the production AWS stack first, and the AWS CLI: the Kubernetes and Helm providers get their token from `aws eks get-token`.
+
+```bash
+cd infra/envs/production/cluster
+terraform init -backend-config="bucket=$BUCKET"
+terraform apply
+```
+
+Then make sure that External Secrets Operator runs and that the store is ready:
+
+```bash
+kubectl get pods -n external-secrets
+kubectl get clustersecretstore aws-secrets-manager
+```
+
+The store must show `Valid` and `ReadWrite` or `ReadOnly` in its capabilities column.
 
