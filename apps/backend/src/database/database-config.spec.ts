@@ -14,6 +14,7 @@ describe('resolveDatabaseConfig', () => {
     expect(config).toEqual({
       url: 'mysql://local/db',
       allowPublicKeyRetrieval: false,
+      tls: false,
     });
   });
 
@@ -66,4 +67,16 @@ describe('resolveDatabaseConfig', () => {
   it('given no database variables, when the config is resolved, should throw', () => {
     expect(() => resolveDatabaseConfig(envOf({}))).toThrow('DATABASE_URL');
   });
+
+  it.each([
+    ['DATABASE_URL', { DATABASE_URL: 'mysql://local/db' }],
+    ['the separate settings', aDatabaseSettingsEnv()],
+  ])(
+    'given DATABASE_TLS=true with %s, when the config is resolved, should turn TLS on',
+    (_label, env) => {
+      expect(
+        resolveDatabaseConfig(envOf({ ...env, DATABASE_TLS: 'true' })).tls,
+      ).toBe(true);
+    },
+  );
 });

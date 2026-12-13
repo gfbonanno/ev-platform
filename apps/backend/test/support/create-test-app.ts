@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../../src/app.module.js';
+import { configureHttp } from '../../src/shared/http/configure-http.js';
 
 export interface TestApp {
   app: INestApplication<App>;
@@ -20,6 +21,7 @@ export async function createTestApp(): Promise<TestApp> {
   }).compile();
 
   const app = moduleRef.createNestApplication<INestApplication<App>>();
+  configureHttp(app, (key) => process.env[key]);
   await app.init();
 
   return {

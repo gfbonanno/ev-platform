@@ -8,6 +8,12 @@ export interface DatabaseConfig {
    * without TLS. Turn it on only for local Docker and test databases.
    */
   allowPublicKeyRetrieval?: boolean;
+  /**
+   * Connects with TLS and checks the server certificate. RDS requires it.
+   * The container image trusts the RDS certificate authority through
+   * NODE_EXTRA_CA_CERTS.
+   */
+  tls?: boolean;
 }
 
 /**
@@ -21,6 +27,7 @@ export function databaseOptions(config: DatabaseConfig): DataSourceOptions {
     timezone: 'Z',
     synchronize: false,
     migrations,
+    ...(config.tls ? { ssl: { rejectUnauthorized: true } } : {}),
     extra: { allowPublicKeyRetrieval: config.allowPublicKeyRetrieval ?? false },
   };
 }
