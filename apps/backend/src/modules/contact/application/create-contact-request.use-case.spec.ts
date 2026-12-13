@@ -2,6 +2,7 @@ import {
   aContactRequestRepositoryMock,
   aFixedClock,
   aNewContactRequest,
+  ContactRequestRepositoryMock,
   FIXED_ID,
   FIXED_NOW,
 } from '@test/fixtures/index.js';
@@ -10,7 +11,7 @@ import { ContactConsentRequiredError } from '../domain/contact-request.errors.js
 import { CreateContactRequestUseCase } from './create-contact-request.use-case.js';
 
 describe('CreateContactRequestUseCase', () => {
-  let repository: ReturnType<typeof aContactRequestRepositoryMock>;
+  let repository: ContactRequestRepositoryMock;
   let useCase: CreateContactRequestUseCase;
 
   beforeEach(() => {
@@ -24,7 +25,7 @@ describe('CreateContactRequestUseCase', () => {
     expect(result).toEqual({ id: FIXED_ID });
     expect(repository.save).toHaveBeenCalledTimes(1);
 
-    const saved = repository.save.mock.calls[0][0] as ContactRequest;
+    const saved = repository.save.mock.calls[0][0];
     expect(saved).toBeInstanceOf(ContactRequest);
     expect(saved.id).toBe(FIXED_ID);
     expect(saved.status).toBe('pending');

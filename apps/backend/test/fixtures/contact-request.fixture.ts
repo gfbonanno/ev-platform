@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   ContactRequest,
   ContactRequestProps,
@@ -40,13 +41,17 @@ export function aContactRequest(
   });
 }
 
+export interface ContactRequestRepositoryMock extends ContactRequestRepository {
+  nextId: Mock<ContactRequestRepository['nextId']>;
+  save: Mock<ContactRequestRepository['save']>;
+  findById: Mock<ContactRequestRepository['findById']>;
+}
+
 /** A repository port with every method mocked. */
-export function aContactRequestRepositoryMock(): {
-  [K in keyof ContactRequestRepository]: ReturnType<typeof vi.fn>;
-} & ContactRequestRepository {
+export function aContactRequestRepositoryMock(): ContactRequestRepositoryMock {
   return {
-    nextId: vi.fn(() => FIXED_ID),
-    save: vi.fn(async () => undefined),
-    findById: vi.fn(async () => null),
+    nextId: vi.fn<ContactRequestRepository['nextId']>(() => FIXED_ID),
+    save: vi.fn<ContactRequestRepository['save']>(async () => undefined),
+    findById: vi.fn<ContactRequestRepository['findById']>(async () => null),
   };
 }
