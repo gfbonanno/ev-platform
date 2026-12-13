@@ -55,3 +55,13 @@ jobs:
             fi
             echo "::endgroup::"
           done
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.19.0
+
+      - name: Lint the local Helm charts
+        run: |
+          for chart in $(find . -name Chart.yaml -not -path '*/.terraform/*' -exec dirname {} \; | sort); do
+            helm lint --strict "$chart"
+          done
