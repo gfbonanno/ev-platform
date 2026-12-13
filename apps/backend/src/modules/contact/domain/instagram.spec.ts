@@ -1,4 +1,4 @@
-import { isInstagramProfile } from './instagram.js';
+import { instagramProfileUrl, isInstagramProfile } from './instagram.js';
 
 describe('isInstagramProfile', () => {
   it.each([
@@ -22,5 +22,24 @@ describe('isInstagramProfile', () => {
     'https://example.com/ada',
   ])('given "%s", when it is checked, should reject it', (value) => {
     expect(isInstagramProfile(value)).toBe(false);
+  });
+});
+
+describe('instagramProfileUrl', () => {
+  it.each([
+    ['@ada.lovelace', 'https://www.instagram.com/ada.lovelace/'],
+    ['ada_lovelace', 'https://www.instagram.com/ada_lovelace/'],
+    ['instagram.com/ada', 'https://www.instagram.com/ada/'],
+    ['http://INSTAGRAM.com/ada/', 'https://www.instagram.com/ada/'],
+    ['https://instagram.com/ada?igsh=abc123', 'https://www.instagram.com/ada/'],
+  ])(
+    'given "%s", when the profile link is built, should return %s',
+    (value, url) => {
+      expect(instagramProfileUrl(value)).toBe(url);
+    },
+  );
+
+  it('given a value that is not a profile, when the profile link is built, should return null', () => {
+    expect(instagramProfileUrl('https://example.com/ada')).toBeNull();
   });
 });

@@ -17,3 +17,22 @@ export function isInstagramProfile(value: string): boolean {
   const text = value.trim();
   return HANDLE.test(text) || PROFILE_LINK.test(text);
 }
+
+const HANDLE_CAPTURE = new RegExp(`^@?(${USERNAME})$`);
+const PROFILE_LINK_CAPTURE = new RegExp(
+  `^(?:https?://)?(?:www\\.)?instagram\\.com/(${USERNAME})/?(?:[?#]\\S*)?$`,
+  'i',
+);
+
+/**
+ * The canonical profile link for an @username or a profile link, for
+ * example "https://www.instagram.com/ada.lovelace/". Null when the value
+ * is not an Instagram profile. The link holds only the username, so query
+ * strings from the visitor never reach it.
+ */
+export function instagramProfileUrl(value: string): string | null {
+  const text = value.trim();
+  const username =
+    HANDLE_CAPTURE.exec(text)?.[1] ?? PROFILE_LINK_CAPTURE.exec(text)?.[1];
+  return username ? `https://www.instagram.com/${username}/` : null;
+}

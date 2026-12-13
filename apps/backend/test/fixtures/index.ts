@@ -4,3 +4,4 @@ export * from './contact-request.fixture.js';
 export * from './clock.fixture.js';
 export * from './typeorm.fixture.js';
 export * from './database.fixture.js';
+export * from './mail.fixture.js';
