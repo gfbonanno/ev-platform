@@ -1,12 +1,23 @@
 import { z } from 'zod';
 
-/** The body of POST /contact-requests. Unknown fields are dropped. */
+/**
+ * The body of POST /contact-requests, with the same fields as the frontend
+ * form. The schema checks types and lengths. The domain checks the business
+ * rules: required fields, the email format, a past birth date and the
+ * Instagram profile. Unknown fields are dropped.
+ */
 export const createContactRequestSchema = z.object({
-  name: z.string().trim().min(1).max(120),
-  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
-  phone: z.string().trim().max(32).nullish(),
-  message: z.string().trim().min(1).max(5000),
-  consent: z.literal(true, { error: 'consent must be true' }),
+  name: z.string().max(120),
+  surname: z.string().max(120),
+  email: z.string().max(254),
+  /** ISO date "YYYY-MM-DD". The frontend sends "" when it is left out. */
+  birthDate: z
+    .string()
+    .max(10)
+    .nullish()
+    .transform((value) => value ?? ''),
+  /** An @username or a link to the profile. */
+  instagram: z.string().max(255),
 });
 
 export type CreateContactRequestBody = z.infer<
