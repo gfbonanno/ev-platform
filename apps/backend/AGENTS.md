@@ -27,9 +27,9 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the integration tests are in `test/` as `*.integration-spec.ts`; Vitest runs them (`pnpm test`, `pnpm test:integration`).
 
-When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
+When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad integration suites.
 
 ## Production data: NestJS Observe
 
@@ -56,3 +56,4 @@ These rules apply to every change in `apps/backend`.
 6. Use fixtures for test data. Shared builders and factories live in one central folder (`test/fixtures`). Tests import them and do not define their own copies of entities, DTOs, or mocks.
 7. No change without a plan. Before you edit code, write a plan that states the goal, the approach, and a numbered sequence of steps in the order you will do them. Wait for the user to approve the plan. If the scope changes during the work, update the plan first.
 8. Keep every change small and scoped to one concern. Ship each change as its own small pull request (PR). After each change, push the branch and open a PR before you start the next change. Do not stack unrelated work in one PR.
+9. Name tests consistently. Integration test files end in `.integration-spec.ts`, and unit test files end in `.spec.ts`. Never call a test "e2e". Every test title follows the pattern `given <state>, when <action>, should <outcome>`, for example `given a form without consent, when it is posted, should return 400 and store nothing`.

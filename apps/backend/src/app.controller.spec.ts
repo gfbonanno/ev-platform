@@ -15,7 +15,7 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
+    it('given the sample service, when getHello is called, should return "Hello World!"', () => {
       expect(appController.getHello()).toBe('Hello World!');
     });
   });

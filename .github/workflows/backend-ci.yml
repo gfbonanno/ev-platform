@@ -44,7 +44,7 @@ jobs:
       # Integration tests start their own MySQL with Testcontainers.
       # The GitHub runner has Docker, so no extra service is needed.
       - name: Integration tests
-        run: pnpm test:e2e
+        run: pnpm test:integration
 
       - name: Build
         run: pnpm build
