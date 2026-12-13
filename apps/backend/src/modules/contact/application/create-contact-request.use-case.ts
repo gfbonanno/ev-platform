@@ -1,5 +1,8 @@
 import { Clock } from '../../../shared/clock.js';
-import { ContactRequest, NewContactRequest } from '../domain/contact-request.js';
+import {
+  ContactRequest,
+  NewContactRequest,
+} from '../domain/contact-request.js';
 import { ContactRequestRepository } from '../domain/contact-request.repository.js';
 
 export interface CreateContactRequestResult {

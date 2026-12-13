@@ -19,7 +19,7 @@ describe('CreateContactRequestUseCase', () => {
     useCase = new CreateContactRequestUseCase(repository, aFixedClock());
   });
 
-  it('saves a pending contact request and returns its id', async () => {
+  it('given a valid form, when the use case runs, should save a pending request and return its id', async () => {
     const result = await useCase.execute(aNewContactRequest());
 
     expect(result).toEqual({ id: FIXED_ID });
@@ -32,7 +32,7 @@ describe('CreateContactRequestUseCase', () => {
     expect(saved.createdAt).toEqual(FIXED_NOW);
   });
 
-  it('takes the id from the repository', async () => {
+  it('given the repository hands out an id, when the use case runs, should return that id', async () => {
     repository.nextId.mockReturnValue('another-id');
 
     const result = await useCase.execute(aNewContactRequest());
@@ -40,7 +40,7 @@ describe('CreateContactRequestUseCase', () => {
     expect(result).toEqual({ id: 'another-id' });
   });
 
-  it('saves nothing when consent is missing', async () => {
+  it('given a form without consent, when the use case runs, should throw and save nothing', async () => {
     await expect(
       useCase.execute(aNewContactRequest({ consent: false })),
     ).rejects.toThrow(ContactConsentRequiredError);
@@ -48,7 +48,7 @@ describe('CreateContactRequestUseCase', () => {
     expect(repository.save).not.toHaveBeenCalled();
   });
 
-  it('passes repository failures to the caller', async () => {
+  it('given the repository fails, when the use case runs, should pass the error to the caller', async () => {
     repository.save.mockRejectedValue(new Error('database down'));
 
     await expect(useCase.execute(aNewContactRequest())).rejects.toThrow(
