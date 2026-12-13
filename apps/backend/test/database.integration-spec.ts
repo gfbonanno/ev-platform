@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
 import { createTestApp, TestApp } from './support/create-test-app.js';
 
-describe('Database (e2e)', () => {
+describe('Database (integration)', () => {
   let testApp: TestApp;
 
   beforeAll(async () => {
@@ -12,11 +12,11 @@ describe('Database (e2e)', () => {
     await testApp.close();
   });
 
-  it('connects the app to MySQL', () => {
+  it('given a MySQL container, when the app starts, should connect to it', () => {
     expect(testApp.app.get(DataSource).isInitialized).toBe(true);
   });
 
-  it('applies the contact_requests migration', async () => {
+  it('given the migrations ran, when the schema is read, should have the contact_requests columns in order', async () => {
     const rows: Array<{ column_name: string }> = await testApp.app
       .get(DataSource)
       .query(
