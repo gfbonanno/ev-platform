@@ -25,6 +25,18 @@
     "pay": "Zaplatit {price}",
     "pricePlaceholder": "[Cena]"
   },
+  "contact": {
+    "eyebrow": "Kontakt",
+    "title": "Máte otázky ke kurzu?",
+    "lead": "Napište nám a náš tým vám pošle všechny pokyny, jak se ke kurzu přidat.",
+    "name": "Jméno",
+    "email": "E-mail",
+    "message": "Zpráva",
+    "send": "Odeslat zprávu",
+    "sending": "Odesílám…",
+    "sent": "Děkujeme! Vaši zprávu jsme přijali a náš tým se vám brzy ozve.",
+    "failed": "Zprávu se nepodařilo odeslat. Zkuste to prosím znovu."
+  },
   "thankYou": {
     "metaTitle": "Platba dokončena",
     "status": "Platba dokončena",
