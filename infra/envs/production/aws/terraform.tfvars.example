@@ -1,3 +1,13 @@
-# Copy to terraform.tfvars (git ignores it) and change what you need.
+# Copy to terraform.tfvars (git ignores it) and fill in your values.
 region      = "eu-central-1"
 environment = "production"
+
+# The API answers at api.<domain_name>.
+domain_name = "example.com"
+
+# Set it only if the domain is in Route 53.
+# route53_zone_id = "Z0123456789ABCDEFGHIJ"
+
+# Your own IAM role or user. For IAM Identity Center, use the role ARN
+# without the /aws-reserved/sso.amazonaws.com/ path.
+cluster_admin_principal_arns = ["arn:aws:iam::123456789012:role/AdministratorAccess"]

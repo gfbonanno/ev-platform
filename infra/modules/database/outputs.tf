@@ -22,3 +22,8 @@ output "secret_name" {
   description = "Name of the secret with the connection details."
   value       = aws_secretsmanager_secret.this.name
 }
+
+output "allowed_security_group_ids" {
+  description = "Security groups that may connect to MySQL, by name."
+  value       = { for name, rule in aws_vpc_security_group_ingress_rule.mysql : name => rule.referenced_security_group_id }
+}
