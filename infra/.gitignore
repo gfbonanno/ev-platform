@@ -1,0 +1,13 @@
+# Provider plugins and module downloads.
+.terraform/
+# State stays in S3. Local state appears only in bootstrap, before its
+# state is moved; never commit it.
+*.tfstate
+*.tfstate.*
+# Real variable values (domain, emails, principal ARNs).
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Local overrides, such as the one-time local backend of bootstrap.
+*_override.tf
