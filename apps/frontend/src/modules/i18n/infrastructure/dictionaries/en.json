@@ -25,6 +25,18 @@
     "pay": "Pay {price}",
     "pricePlaceholder": "[Price]"
   },
+  "contact": {
+    "eyebrow": "Contact us",
+    "title": "Questions about the course?",
+    "lead": "Write to us and our team will send you all the instructions to join.",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send message",
+    "sending": "Sending…",
+    "sent": "Thank you! We received your message, and our team will reply soon.",
+    "failed": "We could not send your message. Please try again."
+  },
   "thankYou": {
     "metaTitle": "Payment completed",
     "status": "Payment completed",
