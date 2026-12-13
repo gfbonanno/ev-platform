@@ -2,7 +2,8 @@ import { DataSource } from 'typeorm';
 import { aNewContactRequest } from '../fixtures/index.js';
 import { createTestApp, TestApp } from '../support/create-test-app.js';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe('POST /contact-requests (e2e)', () => {
   let testApp: TestApp;
@@ -85,19 +86,26 @@ describe('POST /contact-requests (e2e)', () => {
     ['an invalid email', { email: 'not-an-email' }, 'email'],
     ['a phone over 32 characters', { phone: '1'.repeat(33) }, 'phone'],
     ['a missing message', { message: undefined }, 'message'],
-    ['a message over 5000 characters', { message: 'a'.repeat(5001) }, 'message'],
+    [
+      'a message over 5000 characters',
+      { message: 'a'.repeat(5001) },
+      'message',
+    ],
     ['consent set to false', { consent: false }, 'consent'],
     ['a missing consent', { consent: undefined }, 'consent'],
-  ])('rejects %s with 400 and stores nothing', async (_case, override, field) => {
-    const response = await testApp
-      .http()
-      .post('/contact-requests')
-      .send({ ...aNewContactRequest(), ...override })
-      .expect(400);
+  ])(
+    'rejects %s with 400 and stores nothing',
+    async (_case, override, field) => {
+      const response = await testApp
+        .http()
+        .post('/contact-requests')
+        .send({ ...aNewContactRequest(), ...override })
+        .expect(400);
 
-    expect(JSON.stringify(response.body.message)).toContain(field);
-    expect(await countRows()).toBe(0);
-  });
+      expect(JSON.stringify(response.body.message)).toContain(field);
+      expect(await countRows()).toBe(0);
+    },
+  );
 
   it('rejects a body that is not JSON object data', async () => {
     await testApp
