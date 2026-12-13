@@ -45,7 +45,7 @@ describe("Course page", () => {
     render(await CoursePage(paramsFor("en", "astro-marketing-essentials")));
 
     const contact = screen.getByRole("region", {
-      name: "Questions about the course?",
+      name: "Get in touch with our team",
     });
     expect(contact).toHaveAttribute("id", "contact");
     expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute(
@@ -53,7 +53,7 @@ describe("Course page", () => {
       "#contact",
     );
     expect(
-      screen.getByRole("link", { name: "Ask about the course" }),
+      screen.getByRole("link", { name: "Get more information" }),
     ).toHaveAttribute("href", "#contact");
   });
 

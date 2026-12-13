@@ -14,7 +14,7 @@
   },
   "product": {
     "contactCta": "Kontaktujte nás",
-    "heroCta": "Zeptejte se na kurz",
+    "heroCta": "Získat více informací",
     "audienceEyebrow": "Pro koho je",
     "curriculumEyebrow": "Program",
     "curriculumTitle": "Na čem budete pracovat",
@@ -22,8 +22,8 @@
     "rating": "{rating} z {max} hvězdiček"
   },
   "contact": {
-    "title": "Máte otázky ke kurzu?",
-    "lead": "Zanechte nám své údaje a náš tým vám pošle všechny pokyny, jak se ke kurzu přidat.",
+    "title": "Spojte se s naším týmem",
+    "lead": "Zanechte nám své údaje a náš tým vám napíše s dalšími informacemi o kurzu.",
     "name": "Jméno",
     "surname": "Příjmení",
     "email": "E-mail",

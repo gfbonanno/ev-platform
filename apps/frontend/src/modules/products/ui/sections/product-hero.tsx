@@ -3,7 +3,7 @@ import type { Product } from "../../domain/product";
 
 /** Only the fields the hero shows, not the whole product. */
 export type ProductHeroProps = Pick<Product, "name" | "badge" | "lead"> & {
-  /** "Ask about the course" in the current language. */
+  /** "Get more information" in the current language. */
   ctaLabel: string;
   /** Where the call to action goes, for example "#contact". */
   ctaHref: string;
