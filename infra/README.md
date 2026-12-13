@@ -7,11 +7,12 @@ Terraform code for the AWS production environment of the EV platform. The backen
 | Folder | What it owns | State key |
 | --- | --- | --- |
 | `bootstrap/` | The S3 bucket for the Terraform state. The GitHub OIDC provider and the `plan` and `deploy` roles for GitHub Actions. | `bootstrap/terraform.tfstate` |
-| `modules/` | Reusable modules. They have no provider or backend configuration. | None |
+| `modules/network` | A VPC in two zones with public, private, and database subnets, and one NAT gateway. | None |
+| `modules/database` | RDS MySQL 8.4 with TLS required, and the secret with its connection details. | None |
 | `envs/production/aws/` | The AWS resources of production. | `production/aws/terraform.tfstate` |
 | `envs/production/cluster/` | What runs inside the cluster for the platform. | `production/cluster/terraform.tfstate` |
 
-The `envs/production` stacks arrive in later pull requests.
+Modules have no provider or backend configuration: the stacks configure them. The cluster and the `envs/production/cluster` stack arrive in later pull requests.
 
 ## Rules
 
