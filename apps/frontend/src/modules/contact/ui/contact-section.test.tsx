@@ -4,7 +4,6 @@ import { CONTACT_ANCHOR } from "./contact-anchor";
 import { ContactSection, type ContactSectionProps } from "./contact-section";
 
 const texts: ContactSectionProps["texts"] = {
-  eyebrow: "Contact us",
   title: "Questions about the course?",
   lead: "Our team will send you all the instructions.",
   name: "Name",
@@ -28,7 +27,6 @@ describe("ContactSection", () => {
   it("introduces the form", () => {
     render(<ContactSection texts={texts} />);
 
-    expect(screen.getByText(texts.eyebrow)).toBeInTheDocument();
     expect(screen.getByText(texts.lead)).toBeInTheDocument();
   });
 

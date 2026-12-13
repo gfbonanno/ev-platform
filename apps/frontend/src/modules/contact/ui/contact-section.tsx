@@ -1,12 +1,12 @@
 "use client";
 
-import { Container, Eyebrow, Section } from "@/shared/ui";
+import { Container, Section } from "@/shared/ui";
 import { sendContact } from "../send-contact";
 import { CONTACT_ANCHOR } from "./contact-anchor";
 import { ContactForm, type ContactFormTexts } from "./contact-form";
 
 export type ContactSectionProps = {
-  texts: ContactFormTexts & { eyebrow: string; title: string; lead: string };
+  texts: ContactFormTexts & { title: string; lead: string };
 };
 
 const HEADING_ID = "contact-title";
@@ -26,7 +26,6 @@ export function ContactSection({ texts }: ContactSectionProps) {
       <Container className="max-w-[560px]">
         <div className="flex flex-col gap-5 rounded-lg bg-surface-000 p-6 shadow-lift md:p-10">
           <div className="flex flex-col gap-3 text-center">
-            <Eyebrow>{texts.eyebrow}</Eyebrow>
             <h2 id={HEADING_ID} className="text-h2">
               {texts.title}
             </h2>
