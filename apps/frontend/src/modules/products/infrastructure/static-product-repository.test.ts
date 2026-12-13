@@ -9,14 +9,13 @@ describe("staticProductRepository", () => {
     const product = await staticProductRepository.findBySlug(SLUG, "en");
 
     expect(product?.name).toBe("Astro Marketing Essentials");
-    expect(product?.priceNote).toBe("one payment");
   });
 
   it("finds the same course in Czech", async () => {
     const product = await staticProductRepository.findBySlug(SLUG, "cs");
 
     expect(product?.slug).toBe(SLUG);
-    expect(product?.priceNote).toBe("jednorázová platba");
+    expect(product?.name).toBe("Astro Marketing: základy");
   });
 
   it("returns null for an unknown slug", async () => {
@@ -36,14 +35,7 @@ describe("staticProductRepository", () => {
       expect(product?.curriculum).toHaveLength(3);
       expect(product?.audience.items).toHaveLength(3);
       expect(product?.testimonials).toHaveLength(2);
-      expect(product?.purchase.includes).toHaveLength(4);
     }
   });
 
-  it("has the same price in every language", async () => {
-    const english = await staticProductRepository.findBySlug(SLUG, "en");
-    const czech = await staticProductRepository.findBySlug(SLUG, "cs");
-
-    expect(czech?.price).toEqual(english?.price);
-  });
 });

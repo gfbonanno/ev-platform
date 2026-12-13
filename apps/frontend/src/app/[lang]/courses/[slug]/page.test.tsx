@@ -36,7 +36,25 @@ describe("Course page", () => {
   it("uses the texts of the language in the URL", async () => {
     render(await CoursePage(paramsFor("cs", "astro-marketing-essentials")));
 
-    expect(screen.getByRole("link", { name: "Koupit kurz" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Kontaktujte nás" }),
+    ).toBeInTheDocument();
+  });
+
+  it("ends with the contact form that the buttons link to", async () => {
+    render(await CoursePage(paramsFor("en", "astro-marketing-essentials")));
+
+    const contact = screen.getByRole("region", {
+      name: "Questions about the course?",
+    });
+    expect(contact).toHaveAttribute("id", "contact");
+    expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute(
+      "href",
+      "#contact",
+    );
+    expect(
+      screen.getByRole("link", { name: "Ask about the course" }),
+    ).toHaveAttribute("href", "#contact");
   });
 
   it("returns the not found page for an unknown slug", async () => {

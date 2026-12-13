@@ -1,5 +1,3 @@
-import type { Price } from "./price";
-
 /** A heading with one emphasized part, like "Si lanzas sin saber *cuándo*." */
 export type EmphasizedHeading = {
   before: string;
@@ -28,18 +26,10 @@ export type Product = {
   name: string;
   badge: string;
   lead: string;
-  /** null while the price is not decided. */
-  price: Price | null;
-  /** Text under the price, for example "pago único". */
-  priceNote: string;
   audience: {
     heading: EmphasizedHeading;
     items: string[];
   };
   curriculum: CurriculumItem[];
   testimonials: Testimonial[];
-  purchase: {
-    includes: string[];
-    guarantee: string;
-  };
 };

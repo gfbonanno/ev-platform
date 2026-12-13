@@ -9,8 +9,8 @@ export type PaymentSuccessProps = {
 };
 
 /**
- * The page after a payment. Until Stripe is integrated, the purchase card
- * links here directly.
+ * The page after a payment. No page links here while the landing collects
+ * contact requests instead of payments. Stripe will redirect here.
  */
 export function PaymentSuccess({ homeHref, texts }: PaymentSuccessProps) {
   return (
