@@ -2,36 +2,54 @@
 
 import { useState, type FormEvent } from "react";
 import { Button } from "@/shared/ui";
+import { InvalidContactRequestError } from "../application/send-contact-request";
 import type { ContactRequest } from "../domain/contact-request";
+import type { Option } from "./contact-options";
 
 export type ContactFormTexts = {
   name: string;
+  surname: string;
   email: string;
-  message: string;
+  country: string;
+  countryPlaceholder: string;
+  language: string;
+  birthDate: string;
   send: string;
   sending: string;
   sent: string;
+  invalid: string;
   failed: string;
 };
 
 export type ContactFormProps = {
   texts: ContactFormTexts;
+  countries: Option[];
+  languages: Option[];
+  /** The language that the form selects first: the page language. */
+  defaultLanguage: string;
   /** Delivers the request. The form only knows that it can fail. */
   onSend: (request: ContactRequest) => Promise<void>;
 };
 
-type Status = "idle" | "sending" | "sent" | "failed";
+type Status = "idle" | "sending" | "sent" | "invalid" | "failed";
 
+const labelStyles = "flex flex-col gap-2 font-semibold";
 const fieldStyles =
-  "w-full rounded-sm border-[1.5px] border-line-strong bg-surface-000 px-4 py-3 text-body text-ink";
+  "w-full rounded-sm border-[1.5px] border-line-strong bg-surface-000 px-4 py-3 text-body font-normal text-ink";
 
 function text(data: FormData, field: keyof ContactRequest): string {
   const value = data.get(field);
   return typeof value === "string" ? value : "";
 }
 
-/** The contact form, with its sending, sent and failed states. */
-export function ContactForm({ texts, onSend }: ContactFormProps) {
+/** The contact form, with its sending, sent and error states. */
+export function ContactForm({
+  texts,
+  countries,
+  languages,
+  defaultLanguage,
+  onSend,
+}: ContactFormProps) {
   const [status, setStatus] = useState<Status>("idle");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -41,12 +59,15 @@ export function ContactForm({ texts, onSend }: ContactFormProps) {
     try {
       await onSend({
         name: text(data, "name"),
+        surname: text(data, "surname"),
         email: text(data, "email"),
-        message: text(data, "message"),
+        country: text(data, "country"),
+        language: text(data, "language"),
+        birthDate: text(data, "birthDate"),
       });
       setStatus("sent");
-    } catch {
-      setStatus("failed");
+    } catch (error) {
+      setStatus(error instanceof InvalidContactRequestError ? "invalid" : "failed");
     }
   }
 
@@ -59,19 +80,33 @@ export function ContactForm({ texts, onSend }: ContactFormProps) {
   }
 
   const sending = status === "sending";
+  const error =
+    status === "invalid" ? texts.invalid : status === "failed" ? texts.failed : null;
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-left">
-      <label className="flex flex-col gap-2 font-semibold">
-        {texts.name}
-        <input
-          name="name"
-          autoComplete="name"
-          required
-          maxLength={100}
-          className={fieldStyles}
-        />
-      </label>
-      <label className="flex flex-col gap-2 font-semibold">
+      <div className="grid gap-5 md:grid-cols-2">
+        <label className={labelStyles}>
+          {texts.name}
+          <input
+            name="name"
+            autoComplete="given-name"
+            required
+            maxLength={100}
+            className={fieldStyles}
+          />
+        </label>
+        <label className={labelStyles}>
+          {texts.surname}
+          <input
+            name="surname"
+            autoComplete="family-name"
+            required
+            maxLength={100}
+            className={fieldStyles}
+          />
+        </label>
+      </div>
+      <label className={labelStyles}>
         {texts.email}
         <input
           name="email"
@@ -82,19 +117,60 @@ export function ContactForm({ texts, onSend }: ContactFormProps) {
           className={fieldStyles}
         />
       </label>
-      <label className="flex flex-col gap-2 font-semibold">
-        {texts.message}
-        <textarea
-          name="message"
+      <label className={labelStyles}>
+        {texts.country}
+        <select
+          name="country"
+          autoComplete="country"
           required
-          rows={5}
-          maxLength={2000}
+          defaultValue=""
           className={fieldStyles}
-        />
+        >
+          <option value="" disabled>
+            {texts.countryPlaceholder}
+          </option>
+          {countries.map((country) => (
+            <option key={country.value} value={country.value}>
+              {country.label}
+            </option>
+          ))}
+        </select>
       </label>
-      {status === "failed" && (
+      <div className="grid gap-5 md:grid-cols-2">
+        <label className={labelStyles}>
+          {texts.language}
+          <select
+            name="language"
+            required
+            defaultValue={defaultLanguage}
+            className={fieldStyles}
+          >
+            {languages.map((language) => (
+              <option
+                key={language.value}
+                value={language.value}
+                lang={language.value}
+              >
+                {language.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={labelStyles}>
+          {texts.birthDate}
+          <input
+            name="birthDate"
+            type="date"
+            autoComplete="bday"
+            required
+            min="1900-01-01"
+            className={fieldStyles}
+          />
+        </label>
+      </div>
+      {error !== null && (
         <p role="alert" className="text-body text-danger">
-          {texts.failed}
+          {error}
         </p>
       )}
       <Button type="submit" size="lg" block disabled={sending}>

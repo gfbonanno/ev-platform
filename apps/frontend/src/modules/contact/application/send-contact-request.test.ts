@@ -6,11 +6,22 @@ import {
   sendContactRequest,
 } from "./send-contact-request";
 
+const today = new Date("2026-12-13T10:00:00Z");
+
+const request: ContactRequest = {
+  name: "Ada",
+  surname: "Lovelace",
+  email: "ada@example.com",
+  country: "CZ",
+  language: "cs",
+  birthDate: "1990-05-31",
+};
+
 function recordingGateway() {
   const sent: ContactRequest[] = [];
   const gateway: ContactGateway = {
-    send: async (request) => {
-      sent.push(request);
+    send: async (sentRequest) => {
+      sent.push(sentRequest);
     },
   };
   return { gateway, sent };
@@ -20,29 +31,27 @@ describe("sendContactRequest", () => {
   it("sends the request without the spaces around each field", async () => {
     const { gateway, sent } = recordingGateway();
 
-    await sendContactRequest(gateway, {
-      name: "  Ada ",
-      email: " ada@example.com ",
-      message: " Hello \n",
-    });
+    await sendContactRequest(
+      gateway,
+      { ...request, name: "  Ada ", surname: " Lovelace", email: " ada@example.com " },
+      today,
+    );
 
-    expect(sent).toEqual([
-      { name: "Ada", email: "ada@example.com", message: "Hello" },
-    ]);
+    expect(sent).toEqual([request]);
   });
 
   it("rejects an invalid request with its fields and sends nothing", async () => {
     const { gateway, sent } = recordingGateway();
 
-    const sending = sendContactRequest(gateway, {
-      name: "Ada",
-      email: "not an email",
-      message: "",
-    });
+    const sending = sendContactRequest(
+      gateway,
+      { ...request, email: "not an email", birthDate: "2030-01-01" },
+      today,
+    );
 
     await expect(sending).rejects.toThrow(InvalidContactRequestError);
     await expect(sending).rejects.toMatchObject({
-      fields: ["email", "message"],
+      fields: ["email", "birthDate"],
     });
     expect(sent).toEqual([]);
   });

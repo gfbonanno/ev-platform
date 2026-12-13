@@ -23,14 +23,19 @@
   },
   "contact": {
     "title": "Questions about the course?",
-    "lead": "Write to us and our team will send you all the instructions to join.",
-    "name": "Name",
+    "lead": "Leave your details and our team will send you all the instructions to join.",
+    "name": "First name",
+    "surname": "Surname",
     "email": "Email",
-    "message": "Message",
-    "send": "Send message",
+    "country": "Country",
+    "countryPlaceholder": "Choose your country",
+    "language": "Preferred language",
+    "birthDate": "Date of birth",
+    "send": "Send my details",
     "sending": "Sending…",
-    "sent": "Thank you! We received your message, and our team will reply soon.",
-    "failed": "We could not send your message. Please try again."
+    "sent": "Thank you! We received your details, and our team will write to you soon.",
+    "invalid": "Please check your details. The date of birth must be in the past.",
+    "failed": "We could not send your details. Please try again."
   },
   "thankYou": {
     "metaTitle": "Payment completed",
