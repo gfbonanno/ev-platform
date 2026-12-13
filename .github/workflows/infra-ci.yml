@@ -1,0 +1,57 @@
+name: Infrastructure CI
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform-plugins
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.14.9"
+          terraform_wrapper: false
+
+      - name: Cache provider plugins
+        uses: actions/cache@v4
+        with:
+          path: .terraform-plugins
+          key: terraform-plugins-${{ hashFiles('infra/**/.terraform.lock.hcl') }}
+
+      - name: Check formatting
+        run: terraform fmt -recursive -check -diff
+
+      # Every folder with a versions.tf is a stack or a module. The tests mock
+      # the providers, so this job needs no cloud credentials.
+      - name: Validate and test every stack and module
+        run: |
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          for dir in $(find . -name versions.tf -not -path '*/.terraform/*' -exec dirname {} \; | sort); do
+            echo "::group::$dir"
+            terraform -chdir="$dir" init -backend=false
+            terraform -chdir="$dir" validate
+            if [ -d "$dir/tests" ]; then
+              terraform -chdir="$dir" test
+            fi
+            echo "::endgroup::"
+          done

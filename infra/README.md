@@ -1,0 +1,72 @@
+# Infrastructure
+
+Terraform code for the AWS production environment of the EV platform. The backend runs on Amazon EKS (Kubernetes). Secrets stay in AWS Secrets Manager, and External Secrets Operator injects them into the pods as environment variables.
+
+## Layout
+
+| Folder | What it owns | State key |
+| --- | --- | --- |
+| `bootstrap/` | The S3 bucket for the Terraform state. The GitHub OIDC provider and the `plan` and `deploy` roles for GitHub Actions. | `bootstrap/terraform.tfstate` |
+| `modules/` | Reusable modules. They have no provider or backend configuration. | None |
+| `envs/production/aws/` | The AWS resources of production. | `production/aws/terraform.tfstate` |
+| `envs/production/cluster/` | What runs inside the cluster for the platform. | `production/cluster/terraform.tfstate` |
+
+The `envs/production` stacks arrive in later pull requests.
+
+## Rules
+
+1. Every stack and module has a `versions.tf`. Terraform must be 1.14 or later, and the AWS provider must be 6.x.
+2. Every stack and module has tests in `tests/*.tftest.hcl`. The tests use `mock_provider`, so they need no AWS account and make no network calls. Each test checks one rule, and its error message follows `Given <state>, when <action>, should <outcome>`.
+3. No secret value is ever in the code, in a `.tfvars` file in git, or in the state. Generated passwords use ephemeral resources and write-only arguments (`password_wo`, `secret_string_wo`).
+4. Real values for variables go in a `terraform.tfvars` file, which git ignores. Each stack has a `terraform.tfvars.example`.
+5. Infrastructure CI (`.github/workflows/infra-ci.yml`) runs `terraform fmt -check`, `validate`, and `test` on every pull request that touches `infra/`.
+6. Only a person applies changes, from their own AWS session. CI never runs `terraform apply`.
+
+## Check the code locally
+
+You need Docker. The commands use the official Terraform image, so you do not need to install Terraform.
+
+```bash
+cd infra
+docker run --rm -v "$PWD":/w -w /w hashicorp/terraform:1.14 fmt -recursive
+docker run --rm -v "$PWD":/w -w /w/bootstrap hashicorp/terraform:1.14 init -backend=false
+docker run --rm -v "$PWD":/w -w /w/bootstrap hashicorp/terraform:1.14 test
+```
+
+## Apply the bootstrap stack (once)
+
+You need Terraform 1.14 or later, the AWS CLI, and an AWS session with administrator rights (`aws sso login` or `aws configure`).
+
+The state bucket does not exist before the first apply. So the first apply keeps the state on your disk, and then you move it into the bucket.
+
+1. Go to the stack and write a local backend override. Git ignores this file.
+
+   ```bash
+   cd infra/bootstrap
+   printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
+   ```
+
+2. Create the resources, then read the bucket name.
+
+   ```bash
+   terraform init
+   terraform apply
+   BUCKET=$(terraform output -raw state_bucket)
+   ```
+
+3. Delete the override, and move the state into the bucket. When Terraform asks to copy the state, answer `yes`.
+
+   ```bash
+   rm backend_override.tf
+   terraform init -migrate-state -backend-config="bucket=$BUCKET"
+   rm -f terraform.tfstate terraform.tfstate.backup
+   ```
+
+4. In the GitHub repository, open Secrets and variables, then Actions, then Variables. Add these repository variables:
+   - `AWS_PLAN_ROLE_ARN`: the output `plan_role_arn`.
+   - `AWS_DEPLOY_ROLE_ARN`: the output `deploy_role_arn`.
+   - `TF_STATE_BUCKET`: the bucket name.
+
+5. In the GitHub repository, open Environments, and create the environment `production`. Only jobs in this environment can assume the deploy role. If every deploy must wait for your approval, add yourself as a required reviewer.
+
+Later runs of this stack need only `terraform init -backend-config="bucket=$BUCKET"`.
