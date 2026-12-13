@@ -24,18 +24,3 @@ export function databaseOptions(config: DatabaseConfig): DataSourceOptions {
     extra: { allowPublicKeyRetrieval: config.allowPublicKeyRetrieval ?? false },
   };
 }
-
-/** Reads the database configuration from environment variables. */
-export function databaseConfigFromEnv(
-  get: (key: string) => string | undefined,
-): DatabaseConfig {
-  const url = get('DATABASE_URL');
-  if (!url) {
-    throw new Error('DATABASE_URL is not set. Copy .env.example to .env.');
-  }
-  return {
-    url,
-    allowPublicKeyRetrieval:
-      get('DATABASE_ALLOW_PUBLIC_KEY_RETRIEVAL') === 'true',
-  };
-}

@@ -9,20 +9,21 @@ declare module 'vitest' {
   }
 }
 
-let container: StartedMySqlContainer | undefined;
+let mysql: StartedMySqlContainer | undefined;
 
 /**
- * Starts a throwaway MySQL in Docker once for the whole integration run,
- * applies the migrations and hands the connection URL to the test workers.
+ * Starts the Docker services once for the whole integration run:
+ * a throwaway MySQL with the migrations applied. Hands its address to the
+ * test workers.
  */
 export async function setup(project: TestProject): Promise<void> {
-  container = await new MySqlContainer('mysql:8.4')
+  mysql = await new MySqlContainer('mysql:8.4')
     .withDatabase('ev_platform_test')
     .withUsername('ev')
     .withUserPassword('ev')
     .start();
 
-  const databaseUrl = container.getConnectionUri();
+  const databaseUrl = mysql.getConnectionUri();
 
   const dataSource = new DataSource(
     databaseOptions({ url: databaseUrl, allowPublicKeyRetrieval: true }),
@@ -35,5 +36,5 @@ export async function setup(project: TestProject): Promise<void> {
 }
 
 export async function teardown(): Promise<void> {
-  await container?.stop();
+  await mysql?.stop();
 }

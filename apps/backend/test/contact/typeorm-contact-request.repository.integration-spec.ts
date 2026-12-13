@@ -1,8 +1,6 @@
 import { DataSource } from 'typeorm';
-import {
-  databaseConfigFromEnv,
-  databaseOptions,
-} from '../../src/database/database-options.js';
+import { resolveDatabaseConfig } from '../../src/database/database-config.js';
+import { databaseOptions } from '../../src/database/database-options.js';
 import { ContactRequestOrmEntity } from '../../src/modules/contact/infrastructure/contact-request.orm-entity.js';
 import { TypeOrmContactRequestRepository } from '../../src/modules/contact/infrastructure/typeorm-contact-request.repository.js';
 import { aContactRequest } from '../fixtures/index.js';
@@ -13,7 +11,7 @@ describe('TypeOrmContactRequestRepository (integration)', () => {
 
   beforeAll(async () => {
     dataSource = new DataSource({
-      ...databaseOptions(databaseConfigFromEnv((key) => process.env[key])),
+      ...databaseOptions(resolveDatabaseConfig((key) => process.env[key])),
       entities: [ContactRequestOrmEntity],
     });
     await dataSource.initialize();
