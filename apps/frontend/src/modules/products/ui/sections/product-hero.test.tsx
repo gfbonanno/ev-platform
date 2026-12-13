@@ -6,7 +6,7 @@ const props: ProductHeroProps = {
   name: "Course A",
   badge: "Online course",
   lead: "Learn at your own pace.",
-  ctaLabel: "Ask about the course",
+  ctaLabel: "Get more information",
   ctaHref: "#contact",
 };
 
@@ -30,7 +30,7 @@ describe("ProductHero", () => {
     render(<ProductHero {...props} />);
 
     expect(
-      screen.getByRole("link", { name: "Ask about the course" }),
+      screen.getByRole("link", { name: "Get more information" }),
     ).toHaveAttribute("href", "#contact");
   });
 });

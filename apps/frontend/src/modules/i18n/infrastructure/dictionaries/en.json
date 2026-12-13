@@ -14,7 +14,7 @@
   },
   "product": {
     "contactCta": "Contact us",
-    "heroCta": "Ask about the course",
+    "heroCta": "Get more information",
     "audienceEyebrow": "Who it is for",
     "curriculumEyebrow": "Curriculum",
     "curriculumTitle": "What you will work on",
@@ -22,8 +22,8 @@
     "rating": "{rating} of {max} stars"
   },
   "contact": {
-    "title": "Questions about the course?",
-    "lead": "Leave your details and our team will send you all the instructions to join.",
+    "title": "Get in touch with our team",
+    "lead": "Leave your details and our team will write to you with more information about the course.",
     "name": "First name",
     "surname": "Surname",
     "email": "Email",
