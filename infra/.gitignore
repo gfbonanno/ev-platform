@@ -11,3 +11,6 @@ crash.log
 
 # Local overrides, such as the one-time local backend of bootstrap.
 *_override.tf
+
+# Modules do not pin providers: the stack that uses them does.
+modules/**/.terraform.lock.hcl
