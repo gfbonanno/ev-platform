@@ -13,17 +13,18 @@ export class ContactRequestOrmEntity {
   @Column({ type: 'varchar', length: 120 })
   name: string;
 
+  @Column({ type: 'varchar', length: 120 })
+  surname: string;
+
   @Column({ type: 'varchar', length: 254 })
   email: string;
 
-  @Column({ type: 'varchar', length: 32, nullable: true })
-  phone: string | null;
+  /** TypeORM reads a MySQL DATE as the string "YYYY-MM-DD". */
+  @Column({ name: 'birth_date', type: 'date', nullable: true })
+  birthDate: string | null;
 
-  @Column({ type: 'text' })
-  message: string;
-
-  @Column({ name: 'consent_at', type: 'datetime', precision: 3 })
-  consentAt: Date;
+  @Column({ type: 'varchar', length: 255 })
+  instagram: string;
 
   @Column({ type: 'varchar', length: 16, default: 'pending' })
   status: string;

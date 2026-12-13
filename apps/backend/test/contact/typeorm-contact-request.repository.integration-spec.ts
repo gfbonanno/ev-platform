@@ -47,27 +47,37 @@ describe('TypeOrmContactRequestRepository (integration)', () => {
     expect(found?.toProps()).toEqual(request.toProps());
   });
 
-  it('given a request without a phone, when it is saved, should store the phone as null', async () => {
-    const request = aContactRequest({ id: repository.nextId(), phone: null });
+  it('given a request without a birth date, when it is saved, should store the birth date as null', async () => {
+    const request = aContactRequest({
+      id: repository.nextId(),
+      birthDate: null,
+    });
 
     await repository.save(request);
     const found = await repository.findById(request.id);
 
-    expect(found?.phone).toBeNull();
+    expect(found?.birthDate).toBeNull();
   });
 
-  it('given a saved request, when the row is queried, should hold the status, email and consent time', async () => {
+  it('given a saved request, when the row is queried, should hold every column', async () => {
     const request = aContactRequest({ id: repository.nextId() });
 
     await repository.save(request);
     const [row] = await dataSource.query<Array<Record<string, unknown>>>(
-      'SELECT status, email, consent_at FROM contact_requests WHERE id = ?',
+      `SELECT name, surname, email, instagram, status,
+              DATE_FORMAT(birth_date, '%Y-%m-%d') AS birth_date
+       FROM contact_requests WHERE id = ?`,
       [request.id],
     );
 
-    expect(row.status).toBe('pending');
-    expect(row.email).toBe(request.email);
-    expect(row.consent_at).toEqual(request.consentAt);
+    expect(row).toEqual({
+      name: 'Jana',
+      surname: 'Nováková',
+      email: 'jana.novakova@example.cz',
+      instagram: '@jana.novakova',
+      status: 'pending',
+      birth_date: '1990-05-31',
+    });
   });
 
   it('given an unknown id, when a request is found by id, should return null', async () => {

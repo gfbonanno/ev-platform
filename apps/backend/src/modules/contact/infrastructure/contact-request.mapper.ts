@@ -15,10 +15,10 @@ export const ContactRequestMapper = {
     return ContactRequest.restore({
       id: row.id,
       name: row.name,
+      surname: row.surname,
       email: row.email,
-      phone: row.phone,
-      message: row.message,
-      consentAt: row.consentAt,
+      birthDate: row.birthDate,
+      instagram: row.instagram,
       status: row.status as ContactRequestStatus,
       createdAt: row.createdAt,
     });

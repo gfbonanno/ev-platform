@@ -13,7 +13,7 @@ describe('ContactRequestMapper', () => {
   });
 
   it('given a mapped row, when it is mapped back, should give the same domain request', () => {
-    const request = aContactRequest({ phone: null });
+    const request = aContactRequest({ birthDate: null });
 
     const restored = ContactRequestMapper.toDomain(
       ContactRequestMapper.toOrm(request),
