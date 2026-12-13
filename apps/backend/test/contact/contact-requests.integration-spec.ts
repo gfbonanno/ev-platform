@@ -1,3 +1,9 @@
+import {
+  ContactRequestCreated,
+  CreateContactRequest201Response,
+  CreateContactRequest400Response,
+  ValidationErrorBody,
+} from '@ev-platform/api-contract';
 import { DataSource } from 'typeorm';
 import { aNewContactRequest } from '../fixtures/index.js';
 import { createTestApp, TestApp } from '../support/create-test-app.js';
@@ -26,6 +32,41 @@ describe('POST /contact-requests (integration)', () => {
     return row;
   };
 
+  /**
+   * Posts a body, checks the status and checks the response body against
+   * the contract schema for that status in packages/api-contract.
+   */
+  async function postContactRequest(
+    body: unknown,
+    status: 201,
+  ): Promise<ContactRequestCreated>;
+  async function postContactRequest(
+    body: unknown,
+    status: 400,
+  ): Promise<ValidationErrorBody>;
+  async function postContactRequest(
+    body: unknown,
+    status: 201 | 400,
+  ): Promise<ContactRequestCreated | ValidationErrorBody> {
+    const request = testApp.http().post('/contact-requests');
+    const response = await (
+      typeof body === 'string'
+        ? request.set('content-type', 'application/json').send(body)
+        : request.send(body as object)
+    ).expect(status);
+
+    const schema =
+      status === 201
+        ? CreateContactRequest201Response
+        : CreateContactRequest400Response;
+    const result = schema.safeParse(response.body);
+    expect(
+      result.success,
+      `response breaks the contract: ${JSON.stringify(response.body)}`,
+    ).toBe(true);
+    return response.body;
+  }
+
   beforeAll(async () => {
     testApp = await createTestApp();
     dataSource = testApp.app.get(DataSource);
@@ -40,14 +81,10 @@ describe('POST /contact-requests (integration)', () => {
   });
 
   it('given a valid form, when it is posted, should return 201 with the id and store a pending row', async () => {
-    const response = await testApp
-      .http()
-      .post('/contact-requests')
-      .send(aNewContactRequest())
-      .expect(201);
+    const response = await postContactRequest(aNewContactRequest(), 201);
 
-    expect(response.body).toEqual({ id: expect.stringMatching(UUID) });
-    expect(await storedRow(response.body.id)).toEqual({
+    expect(response).toEqual({ id: expect.stringMatching(UUID) });
+    expect(await storedRow(response.id)).toEqual({
       name: 'Jana',
       surname: 'Nováková',
       email: 'jana.novakova@example.cz',
@@ -58,62 +95,60 @@ describe('POST /contact-requests (integration)', () => {
   });
 
   it('given a form with an empty birth date, when it is posted, should return 201 and store the birth date as null', async () => {
-    const response = await testApp
-      .http()
-      .post('/contact-requests')
-      .send(aNewContactRequest({ birthDate: '' }))
-      .expect(201);
+    const response = await postContactRequest(
+      aNewContactRequest({ birthDate: '' }),
+      201,
+    );
 
-    expect(await storedRow(response.body.id)).toMatchObject({
+    expect(await storedRow(response.id)).toMatchObject({
       birth_date: null,
     });
+  });
+
+  it('given a form with a null birth date, when it is posted, should return 201 and store the birth date as null', async () => {
+    const response = await postContactRequest(
+      { ...aNewContactRequest(), birthDate: null },
+      201,
+    );
+
+    expect(await storedRow(response.id)).toMatchObject({ birth_date: null });
   });
 
   it('given a form without the birth date field, when it is posted, should return 201 and store the birth date as null', async () => {
     const { birthDate: _birthDate, ...withoutBirthDate } = aNewContactRequest();
 
-    const response = await testApp
-      .http()
-      .post('/contact-requests')
-      .send(withoutBirthDate)
-      .expect(201);
+    const response = await postContactRequest(withoutBirthDate, 201);
 
-    expect(await storedRow(response.body.id)).toMatchObject({
+    expect(await storedRow(response.id)).toMatchObject({
       birth_date: null,
     });
   });
 
   it('given an Instagram profile link, when it is posted, should return 201 and store the link', async () => {
-    const response = await testApp
-      .http()
-      .post('/contact-requests')
-      .send(
-        aNewContactRequest({
-          instagram: 'https://www.instagram.com/jana.novakova/',
-        }),
-      )
-      .expect(201);
+    const response = await postContactRequest(
+      aNewContactRequest({
+        instagram: 'https://www.instagram.com/jana.novakova/',
+      }),
+      201,
+    );
 
-    expect(await storedRow(response.body.id)).toMatchObject({
+    expect(await storedRow(response.id)).toMatchObject({
       instagram: 'https://www.instagram.com/jana.novakova/',
     });
   });
 
   it('given padded fields and a mixed-case email, when it is posted, should store them trimmed and the email lowercased', async () => {
-    const response = await testApp
-      .http()
-      .post('/contact-requests')
-      .send(
-        aNewContactRequest({
-          name: ' Jana ',
-          surname: ' Nováková ',
-          email: '  Jana@Example.CZ ',
-          instagram: ' @jana ',
-        }),
-      )
-      .expect(201);
+    const response = await postContactRequest(
+      aNewContactRequest({
+        name: ' Jana ',
+        surname: ' Nováková ',
+        email: '  Jana@Example.CZ ',
+        instagram: ' @jana ',
+      }),
+      201,
+    );
 
-    expect(await storedRow(response.body.id)).toMatchObject({
+    expect(await storedRow(response.id)).toMatchObject({
       name: 'Jana',
       surname: 'Nováková',
       email: 'jana@example.cz',
@@ -167,25 +202,23 @@ describe('POST /contact-requests (integration)', () => {
   ])(
     'given %s, when it is posted, should return 400 naming the field and store nothing',
     async (_case, override, field) => {
-      const response = await testApp
-        .http()
-        .post('/contact-requests')
-        .send({ ...aNewContactRequest(), ...override })
-        .expect(400);
+      const response = await postContactRequest(
+        { ...aNewContactRequest(), ...override },
+        400,
+      );
 
-      expect(JSON.stringify(response.body.message)).toContain(`${field}:`);
+      expect(JSON.stringify(response.message)).toContain(`${field}:`);
       expect(await countRows()).toBe(0);
     },
   );
 
   it('given several invalid fields, when it is posted, should return 400 with one message per field', async () => {
-    const response = await testApp
-      .http()
-      .post('/contact-requests')
-      .send(aNewContactRequest({ name: '', instagram: 'not valid' }))
-      .expect(400);
+    const response = await postContactRequest(
+      aNewContactRequest({ name: '', instagram: 'not valid' }),
+      400,
+    );
 
-    expect(response.body.message).toEqual([
+    expect(response.message).toEqual([
       'name: is missing or not valid',
       'instagram: is missing or not valid',
     ]);
@@ -193,12 +226,7 @@ describe('POST /contact-requests (integration)', () => {
   });
 
   it('given a body that is not a JSON object, when it is posted, should return 400 and store nothing', async () => {
-    await testApp
-      .http()
-      .post('/contact-requests')
-      .set('content-type', 'application/json')
-      .send('"just a string"')
-      .expect(400);
+    await postContactRequest('"just a string"', 400);
 
     expect(await countRows()).toBe(0);
   });
