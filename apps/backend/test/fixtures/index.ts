@@ -5,3 +5,4 @@ export * from './clock.fixture.js';
 export * from './typeorm.fixture.js';
 export * from './database.fixture.js';
 export * from './mail.fixture.js';
+export * from './events.fixture.js';

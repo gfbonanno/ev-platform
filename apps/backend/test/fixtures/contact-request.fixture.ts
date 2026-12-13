@@ -4,6 +4,7 @@ import {
   ContactRequestProps,
   NewContactRequest,
 } from '../../src/modules/contact/domain/contact-request.js';
+import type { ContactRequestNotifier } from '../../src/modules/contact/domain/contact-request.notifier.js';
 import { ContactRequestRepository } from '../../src/modules/contact/domain/contact-request.repository.js';
 
 export const FIXED_NOW = new Date('2026-12-13T10:00:00.000Z');
@@ -53,5 +54,18 @@ export function aContactRequestRepositoryMock(): ContactRequestRepositoryMock {
     nextId: vi.fn<ContactRequestRepository['nextId']>(() => FIXED_ID),
     save: vi.fn<ContactRequestRepository['save']>(async () => undefined),
     findById: vi.fn<ContactRequestRepository['findById']>(async () => null),
+  };
+}
+
+export interface ContactRequestNotifierMock extends ContactRequestNotifier {
+  notifyTeam: Mock<ContactRequestNotifier['notifyTeam']>;
+}
+
+/** A notifier that accepts every request without sending email. */
+export function aContactRequestNotifierMock(): ContactRequestNotifierMock {
+  return {
+    notifyTeam: vi.fn<ContactRequestNotifier['notifyTeam']>(
+      async () => undefined,
+    ),
   };
 }

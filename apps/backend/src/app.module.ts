@@ -6,6 +6,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { DatabaseModule } from './database/database.module.js';
 import { ContactModule } from './modules/contact/contact.module.js';
+import { EventsModule } from './shared/events/events.module.js';
 import { MailModule } from './shared/mail/mail.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -14,6 +15,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     MailModule,
+    EventsModule,
     DatabaseModule,
     ContactModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error

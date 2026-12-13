@@ -7,12 +7,19 @@ import {
   MAIL_TRANSPORTER,
   type MailTransporter,
 } from '../../shared/mail/mail-transporter.js';
+import {
+  DOMAIN_EVENT_PUBLISHER,
+  type DomainEventPublisher,
+} from '../../shared/events/domain-event.js';
 import { CreateContactRequestUseCase } from './application/create-contact-request.use-case.js';
+import { SendContactRequestEmailUseCase } from './application/send-contact-request-email.use-case.js';
 import {
   CONTACT_REQUEST_NOTIFIER,
   CONTACT_REQUEST_REPOSITORY,
 } from './contact.tokens.js';
+import type { ContactRequestNotifier } from './domain/contact-request.notifier.js';
 import { ContactRequestRepository } from './domain/contact-request.repository.js';
+import { ContactRequestCreatedListener } from './infrastructure/contact-request-created.listener.js';
 import { ContactRequestOrmEntity } from './infrastructure/contact-request.orm-entity.js';
 import { NodemailerContactRequestNotifier } from './infrastructure/nodemailer-contact-request.notifier.js';
 import { TypeOrmContactRequestRepository } from './infrastructure/typeorm-contact-request.repository.js';
@@ -45,10 +52,22 @@ import { ContactRequestsController } from './presentation/contact-requests.contr
     },
     {
       provide: CreateContactRequestUseCase,
-      inject: [CONTACT_REQUEST_REPOSITORY, CLOCK],
-      useFactory: (repository: ContactRequestRepository, clock: Clock) =>
-        new CreateContactRequestUseCase(repository, clock),
+      inject: [CONTACT_REQUEST_REPOSITORY, CLOCK, DOMAIN_EVENT_PUBLISHER],
+      useFactory: (
+        repository: ContactRequestRepository,
+        clock: Clock,
+        events: DomainEventPublisher,
+      ) => new CreateContactRequestUseCase(repository, clock, events),
     },
+    {
+      provide: SendContactRequestEmailUseCase,
+      inject: [CONTACT_REQUEST_REPOSITORY, CONTACT_REQUEST_NOTIFIER],
+      useFactory: (
+        repository: ContactRequestRepository,
+        notifier: ContactRequestNotifier,
+      ) => new SendContactRequestEmailUseCase(repository, notifier),
+    },
+    ContactRequestCreatedListener,
   ],
 })
 export class ContactModule {}
