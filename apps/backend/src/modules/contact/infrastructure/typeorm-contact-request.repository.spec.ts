@@ -1,10 +1,13 @@
-import { aContactRequest, aTypeOrmRepositoryMock } from '@test/fixtures/index.js';
+import {
+  aContactRequest,
+  aTypeOrmRepositoryMock,
+} from '@test/fixtures/index.js';
 import { ContactRequestMapper } from './contact-request.mapper.js';
 import { ContactRequestOrmEntity } from './contact-request.orm-entity.js';
 import { TypeOrmContactRequestRepository } from './typeorm-contact-request.repository.js';
 
 describe('TypeOrmContactRequestRepository', () => {
-  it('saves the request as a table row', async () => {
+  it('given a request, when it is saved, should pass the mapped row to TypeORM', async () => {
     const rows = aTypeOrmRepositoryMock<ContactRequestOrmEntity>();
     const repository = new TypeOrmContactRequestRepository(rows.repository);
     const request = aContactRequest();
@@ -14,7 +17,7 @@ describe('TypeOrmContactRequestRepository', () => {
     expect(rows.save).toHaveBeenCalledWith(ContactRequestMapper.toOrm(request));
   });
 
-  it('finds a request by id', async () => {
+  it('given a stored row, when it is found by id, should return the domain request', async () => {
     const request = aContactRequest();
     const rows = aTypeOrmRepositoryMock<ContactRequestOrmEntity>();
     rows.findOneBy.mockResolvedValue(ContactRequestMapper.toOrm(request));
@@ -26,7 +29,7 @@ describe('TypeOrmContactRequestRepository', () => {
     expect(found?.toProps()).toEqual(request.toProps());
   });
 
-  it('returns null when no row matches', async () => {
+  it('given no matching row, when a request is found by id, should return null', async () => {
     const rows = aTypeOrmRepositoryMock<ContactRequestOrmEntity>();
     const repository = new TypeOrmContactRequestRepository(rows.repository);
 

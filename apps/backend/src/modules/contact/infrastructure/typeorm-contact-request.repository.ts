@@ -6,9 +6,7 @@ import { ContactRequestMapper } from './contact-request.mapper.js';
 import { ContactRequestOrmEntity } from './contact-request.orm-entity.js';
 
 /** MySQL implementation of the contact request port, through TypeORM. */
-export class TypeOrmContactRequestRepository
-  implements ContactRequestRepository
-{
+export class TypeOrmContactRequestRepository implements ContactRequestRepository {
   constructor(private readonly rows: Repository<ContactRequestOrmEntity>) {}
 
   nextId(): string {

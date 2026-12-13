@@ -7,7 +7,7 @@ import { ContactRequestOrmEntity } from '../../src/modules/contact/infrastructur
 import { TypeOrmContactRequestRepository } from '../../src/modules/contact/infrastructure/typeorm-contact-request.repository.js';
 import { aContactRequest } from '../fixtures/index.js';
 
-describe('TypeOrmContactRequestRepository (MySQL)', () => {
+describe('TypeOrmContactRequestRepository (integration)', () => {
   let dataSource: DataSource;
   let repository: TypeOrmContactRequestRepository;
 
@@ -30,7 +30,7 @@ describe('TypeOrmContactRequestRepository (MySQL)', () => {
     await dataSource.destroy();
   });
 
-  it('gives a new UUID for every request', () => {
+  it('given two calls, when nextId is called, should return two different UUIDs', () => {
     const first = repository.nextId();
     const second = repository.nextId();
 
@@ -38,7 +38,7 @@ describe('TypeOrmContactRequestRepository (MySQL)', () => {
     expect(second).not.toBe(first);
   });
 
-  it('saves a request and reads it back unchanged', async () => {
+  it('given a saved request, when it is read back, should be unchanged', async () => {
     const request = aContactRequest({ id: repository.nextId() });
 
     await repository.save(request);
@@ -47,7 +47,7 @@ describe('TypeOrmContactRequestRepository (MySQL)', () => {
     expect(found?.toProps()).toEqual(request.toProps());
   });
 
-  it('stores a request without a phone', async () => {
+  it('given a request without a phone, when it is saved, should store the phone as null', async () => {
     const request = aContactRequest({ id: repository.nextId(), phone: null });
 
     await repository.save(request);
@@ -56,7 +56,7 @@ describe('TypeOrmContactRequestRepository (MySQL)', () => {
     expect(found?.phone).toBeNull();
   });
 
-  it('writes the expected columns', async () => {
+  it('given a saved request, when the row is queried, should hold the status, email and consent time', async () => {
     const request = aContactRequest({ id: repository.nextId() });
 
     await repository.save(request);
@@ -70,7 +70,7 @@ describe('TypeOrmContactRequestRepository (MySQL)', () => {
     expect(row.consent_at).toEqual(request.consentAt);
   });
 
-  it('returns null for an unknown id', async () => {
+  it('given an unknown id, when a request is found by id, should return null', async () => {
     expect(await repository.findById(repository.nextId())).toBeNull();
   });
 });

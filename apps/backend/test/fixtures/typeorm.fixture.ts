@@ -13,7 +13,9 @@ export function aTypeOrmRepositoryMock<
   T extends ObjectLiteral,
 >(): TypeOrmRepositoryMock<T> {
   const save = vi.fn(async (entity: T) => entity);
-  const findOneBy = vi.fn(async (_where: Partial<T>): Promise<T | null> => null);
+  const findOneBy = vi.fn(
+    async (_where: Partial<T>): Promise<T | null> => null,
+  );
   return {
     save,
     findOneBy,

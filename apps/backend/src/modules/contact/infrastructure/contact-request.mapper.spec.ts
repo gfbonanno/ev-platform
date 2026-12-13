@@ -3,7 +3,7 @@ import { ContactRequestMapper } from './contact-request.mapper.js';
 import { ContactRequestOrmEntity } from './contact-request.orm-entity.js';
 
 describe('ContactRequestMapper', () => {
-  it('maps a domain request to a table row', () => {
+  it('given a domain request, when it is mapped to the table, should copy every field to the row', () => {
     const request = aContactRequest();
 
     const row = ContactRequestMapper.toOrm(request);
@@ -12,7 +12,7 @@ describe('ContactRequestMapper', () => {
     expect(row).toMatchObject(request.toProps());
   });
 
-  it('maps a row back to the same domain request', () => {
+  it('given a mapped row, when it is mapped back, should give the same domain request', () => {
     const request = aContactRequest({ phone: null });
 
     const restored = ContactRequestMapper.toDomain(
