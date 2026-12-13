@@ -14,11 +14,11 @@ export function aNewContactRequest(
   overrides: Partial<NewContactRequest> = {},
 ): NewContactRequest {
   return {
-    name: 'Jana Nováková',
+    name: 'Jana',
+    surname: 'Nováková',
     email: 'jana.novakova@example.cz',
-    phone: '+420 601 234 567',
-    message: 'I would like an offer for a home charger.',
-    consent: true,
+    birthDate: '1990-05-31',
+    instagram: '@jana.novakova',
     ...overrides,
   };
 }
@@ -31,10 +31,10 @@ export function aContactRequest(
   return ContactRequest.restore({
     id: FIXED_ID,
     name: input.name,
+    surname: input.surname,
     email: input.email,
-    phone: input.phone ?? null,
-    message: input.message,
-    consentAt: FIXED_NOW,
+    birthDate: input.birthDate,
+    instagram: input.instagram,
     status: 'pending',
     createdAt: FIXED_NOW,
     ...overrides,

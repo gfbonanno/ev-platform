@@ -1,4 +1,5 @@
-import { ContactConsentRequiredError } from './contact-request.errors.js';
+import { InvalidContactRequestError } from './contact-request.errors.js';
+import { isInstagramProfile } from './instagram.js';
 
 /**
  * `pending` means we stored the request and did not send the email yet.
@@ -6,22 +7,70 @@ import { ContactConsentRequiredError } from './contact-request.errors.js';
  */
 export type ContactRequestStatus = 'pending';
 
-/** The data a visitor sends through the contact form. */
+/**
+ * The data a visitor sends through the contact form. It has the same shape
+ * as `ContactRequest` in apps/frontend/src/modules/contact/domain.
+ */
 export interface NewContactRequest {
   name: string;
+  surname: string;
   email: string;
-  phone?: string | null;
-  message: string;
-  consent: boolean;
+  /** ISO date, for example "1990-05-31", or "" when the visitor leaves it out. */
+  birthDate: string;
+  /** An @username or a link to the profile. */
+  instagram: string;
+}
+
+export type ContactField = keyof NewContactRequest;
+
+const FIELDS: readonly ContactField[] = [
+  'name',
+  'surname',
+  'email',
+  'birthDate',
+  'instagram',
+];
+
+/**
+ * A local part, an "@", one or more domain labels separated by single dots,
+ * and a top-level domain of at least two letters: "ada@mail.example.cz".
+ * Same rule as the frontend.
+ */
+const EMAIL_ADDRESS = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A real calendar day before today. ISO dates compare as plain text. */
+function isPastDate(value: string, today: Date): boolean {
+  if (!ISO_DATE.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return false;
+  // "2001-02-30" parses as 2 March, so the day must survive the round trip.
+  if (date.toISOString().slice(0, 10) !== value) return false;
+  return value < today.toISOString().slice(0, 10);
+}
+
+function isValid(field: ContactField, text: string, today: Date): boolean {
+  switch (field) {
+    case 'email':
+      return EMAIL_ADDRESS.test(text);
+    case 'birthDate':
+      // Optional: empty, or a real day in the past.
+      return text === '' || isPastDate(text, today);
+    case 'instagram':
+      return isInstagramProfile(text);
+    default:
+      return text.length > 0;
+  }
 }
 
 export interface ContactRequestProps {
   id: string;
   name: string;
+  surname: string;
   email: string;
-  phone: string | null;
-  message: string;
-  consentAt: Date;
+  /** ISO date "YYYY-MM-DD", or null when the visitor left it out. */
+  birthDate: string | null;
+  instagram: string;
   status: ContactRequestStatus;
   createdAt: Date;
 }
@@ -29,24 +78,33 @@ export interface ContactRequestProps {
 export class ContactRequest {
   private constructor(private readonly props: ContactRequestProps) {}
 
-  /** Creates a new request from the form. Consent is required. */
+  /**
+   * Creates a new request from the form. Trims every field, lowercases the
+   * email and throws InvalidContactRequestError with every invalid field.
+   */
   static create(
     input: NewContactRequest,
     context: { id: string; now: Date },
   ): ContactRequest {
-    if (input.consent !== true) {
-      throw new ContactConsentRequiredError();
-    }
+    const clean: NewContactRequest = {
+      name: input.name.trim(),
+      surname: input.surname.trim(),
+      email: input.email.trim().toLowerCase(),
+      birthDate: input.birthDate.trim(),
+      instagram: input.instagram.trim(),
+    };
 
-    const phone = input.phone?.trim();
+    const invalid = FIELDS.filter(
+      (field) => !isValid(field, clean[field], context.now),
+    );
+    if (invalid.length > 0) {
+      throw new InvalidContactRequestError(invalid);
+    }
 
     return new ContactRequest({
       id: context.id,
-      name: input.name.trim(),
-      email: input.email.trim().toLowerCase(),
-      phone: phone ? phone : null,
-      message: input.message.trim(),
-      consentAt: context.now,
+      ...clean,
+      birthDate: clean.birthDate === '' ? null : clean.birthDate,
       status: 'pending',
       createdAt: context.now,
     });
@@ -65,20 +123,20 @@ export class ContactRequest {
     return this.props.name;
   }
 
+  get surname(): string {
+    return this.props.surname;
+  }
+
   get email(): string {
     return this.props.email;
   }
 
-  get phone(): string | null {
-    return this.props.phone;
+  get birthDate(): string | null {
+    return this.props.birthDate;
   }
 
-  get message(): string {
-    return this.props.message;
-  }
-
-  get consentAt(): Date {
-    return this.props.consentAt;
+  get instagram(): string {
+    return this.props.instagram;
   }
 
   get status(): ContactRequestStatus {

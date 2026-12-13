@@ -7,7 +7,7 @@ import {
   FIXED_NOW,
 } from '@test/fixtures/index.js';
 import { ContactRequest } from '../domain/contact-request.js';
-import { ContactConsentRequiredError } from '../domain/contact-request.errors.js';
+import { InvalidContactRequestError } from '../domain/contact-request.errors.js';
 import { CreateContactRequestUseCase } from './create-contact-request.use-case.js';
 
 describe('CreateContactRequestUseCase', () => {
@@ -32,6 +32,18 @@ describe('CreateContactRequestUseCase', () => {
     expect(saved.createdAt).toEqual(FIXED_NOW);
   });
 
+  it('given a fixed clock, when the use case runs, should judge the birth date against that day', async () => {
+    const clock = aFixedClock(new Date('1990-06-01T00:00:00.000Z'));
+    useCase = new CreateContactRequestUseCase(repository, clock);
+
+    await expect(
+      useCase.execute(aNewContactRequest({ birthDate: '1990-06-02' })),
+    ).rejects.toThrow(InvalidContactRequestError);
+    await expect(
+      useCase.execute(aNewContactRequest({ birthDate: '1990-05-31' })),
+    ).resolves.toEqual({ id: FIXED_ID });
+  });
+
   it('given the repository hands out an id, when the use case runs, should return that id', async () => {
     repository.nextId.mockReturnValue('another-id');
 
@@ -40,10 +52,10 @@ describe('CreateContactRequestUseCase', () => {
     expect(result).toEqual({ id: 'another-id' });
   });
 
-  it('given a form without consent, when the use case runs, should throw and save nothing', async () => {
+  it('given a form with an invalid email, when the use case runs, should throw and save nothing', async () => {
     await expect(
-      useCase.execute(aNewContactRequest({ consent: false })),
-    ).rejects.toThrow(ContactConsentRequiredError);
+      useCase.execute(aNewContactRequest({ email: 'not-an-email' })),
+    ).rejects.toThrow(InvalidContactRequestError);
 
     expect(repository.save).not.toHaveBeenCalled();
   });

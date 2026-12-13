@@ -3,68 +3,126 @@ import {
   FIXED_ID,
   FIXED_NOW,
 } from '@test/fixtures/index.js';
-import { ContactRequest } from './contact-request.js';
-import { ContactConsentRequiredError } from './contact-request.errors.js';
+import { ContactField, ContactRequest } from './contact-request.js';
+import { InvalidContactRequestError } from './contact-request.errors.js';
+
+const context = { id: FIXED_ID, now: FIXED_NOW };
+
+function invalidFieldsOf(fn: () => unknown): readonly ContactField[] {
+  try {
+    fn();
+  } catch (error) {
+    if (error instanceof InvalidContactRequestError) return error.fields;
+    throw error;
+  }
+  return [];
+}
 
 describe('ContactRequest', () => {
   describe('create', () => {
     it('given a valid form, when a request is created, should hold the form data as a pending request', () => {
-      const request = ContactRequest.create(aNewContactRequest(), {
-        id: FIXED_ID,
-        now: FIXED_NOW,
-      });
+      const request = ContactRequest.create(aNewContactRequest(), context);
 
-      expect(request.id).toBe(FIXED_ID);
-      expect(request.name).toBe('Jana Nováková');
-      expect(request.email).toBe('jana.novakova@example.cz');
-      expect(request.phone).toBe('+420 601 234 567');
-      expect(request.message).toBe('I would like an offer for a home charger.');
-      expect(request.status).toBe('pending');
-      expect(request.createdAt).toEqual(FIXED_NOW);
+      expect(request.toProps()).toEqual({
+        id: FIXED_ID,
+        name: 'Jana',
+        surname: 'Nováková',
+        email: 'jana.novakova@example.cz',
+        birthDate: '1990-05-31',
+        instagram: '@jana.novakova',
+        status: 'pending',
+        createdAt: FIXED_NOW,
+      });
     });
 
-    it('given a form with consent, when a request is created, should record the consent time', () => {
-      const request = ContactRequest.create(aNewContactRequest(), {
-        id: FIXED_ID,
-        now: FIXED_NOW,
-      });
-
-      expect(request.consentAt).toEqual(FIXED_NOW);
-    });
-
-    it('given a form without a phone, when a request is created, should store the phone as null', () => {
+    it('given a form without a birth date, when a request is created, should store the birth date as null', () => {
       const request = ContactRequest.create(
-        aNewContactRequest({ phone: undefined }),
-        { id: FIXED_ID, now: FIXED_NOW },
+        aNewContactRequest({ birthDate: '' }),
+        context,
       );
 
-      expect(request.phone).toBeNull();
+      expect(request.birthDate).toBeNull();
     });
 
     it('given padded text and a mixed-case email, when a request is created, should trim the text and lowercase the email', () => {
       const request = ContactRequest.create(
         aNewContactRequest({
           name: '  Jana  ',
+          surname: ' Nováková ',
           email: ' Jana@Example.CZ ',
-          message: ' Hello ',
-          phone: '  ',
+          birthDate: ' 1990-05-31 ',
+          instagram: ' @jana ',
         }),
-        { id: FIXED_ID, now: FIXED_NOW },
+        context,
       );
 
       expect(request.name).toBe('Jana');
+      expect(request.surname).toBe('Nováková');
       expect(request.email).toBe('jana@example.cz');
-      expect(request.message).toBe('Hello');
-      expect(request.phone).toBeNull();
+      expect(request.birthDate).toBe('1990-05-31');
+      expect(request.instagram).toBe('@jana');
     });
 
-    it('given a form without consent, when a request is created, should throw ContactConsentRequiredError', () => {
-      expect(() =>
-        ContactRequest.create(aNewContactRequest({ consent: false }), {
-          id: FIXED_ID,
-          now: FIXED_NOW,
+    it('given an Instagram profile link, when a request is created, should accept it', () => {
+      const request = ContactRequest.create(
+        aNewContactRequest({
+          instagram: 'https://www.instagram.com/jana.novakova/',
         }),
-      ).toThrow(ContactConsentRequiredError);
+        context,
+      );
+
+      expect(request.instagram).toBe(
+        'https://www.instagram.com/jana.novakova/',
+      );
+    });
+
+    it.each<[string, Partial<Record<ContactField, string>>, ContactField]>([
+      ['a blank name', { name: '   ' }, 'name'],
+      ['a blank surname', { surname: '' }, 'surname'],
+      ['an email without a domain', { email: 'jana@' }, 'email'],
+      [
+        'an email without a top-level domain',
+        { email: 'jana@example' },
+        'email',
+      ],
+      [
+        'a birth date that is not ISO',
+        { birthDate: '31.05.1990' },
+        'birthDate',
+      ],
+      [
+        'a birth date that does not exist',
+        { birthDate: '2001-02-30' },
+        'birthDate',
+      ],
+      ['a birth date of today', { birthDate: '2026-12-13' }, 'birthDate'],
+      ['a birth date in the future', { birthDate: '2030-01-01' }, 'birthDate'],
+      ['a blank Instagram profile', { instagram: '' }, 'instagram'],
+      [
+        'an Instagram profile with a space',
+        { instagram: 'jana novakova' },
+        'instagram',
+      ],
+    ])(
+      'given %s, when a request is created, should throw InvalidContactRequestError for that field',
+      (_case, override, field) => {
+        expect(
+          invalidFieldsOf(() =>
+            ContactRequest.create(aNewContactRequest(override), context),
+          ),
+        ).toEqual([field]);
+      },
+    );
+
+    it('given several invalid fields, when a request is created, should list them all in form order', () => {
+      expect(
+        invalidFieldsOf(() =>
+          ContactRequest.create(
+            aNewContactRequest({ instagram: '', name: '', email: 'x' }),
+            context,
+          ),
+        ),
+      ).toEqual(['name', 'email', 'instagram']);
     });
   });
 });
