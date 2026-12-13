@@ -23,14 +23,19 @@
   },
   "contact": {
     "title": "Máte otázky ke kurzu?",
-    "lead": "Napište nám a náš tým vám pošle všechny pokyny, jak se ke kurzu přidat.",
+    "lead": "Zanechte nám své údaje a náš tým vám pošle všechny pokyny, jak se ke kurzu přidat.",
     "name": "Jméno",
+    "surname": "Příjmení",
     "email": "E-mail",
-    "message": "Zpráva",
-    "send": "Odeslat zprávu",
+    "country": "Země",
+    "countryPlaceholder": "Vyberte svou zemi",
+    "language": "Preferovaný jazyk",
+    "birthDate": "Datum narození",
+    "send": "Odeslat údaje",
     "sending": "Odesílám…",
-    "sent": "Děkujeme! Vaši zprávu jsme přijali a náš tým se vám brzy ozve.",
-    "failed": "Zprávu se nepodařilo odeslat. Zkuste to prosím znovu."
+    "sent": "Děkujeme! Vaše údaje jsme přijali a náš tým se vám brzy ozve.",
+    "invalid": "Zkontrolujte prosím své údaje. Datum narození musí být v minulosti.",
+    "failed": "Údaje se nepodařilo odeslat. Zkuste to prosím znovu."
   },
   "thankYou": {
     "metaTitle": "Platba dokončena",

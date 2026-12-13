@@ -68,7 +68,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
       texts={dictionary.product}
       actionHref={`#${CONTACT_ANCHOR}`}
     >
-      <ContactSection texts={dictionary.contact} />
+      <ContactSection locale={locale} texts={dictionary.contact} />
     </ProductLanding>
   );
 }

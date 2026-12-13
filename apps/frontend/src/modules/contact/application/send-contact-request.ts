@@ -16,13 +16,17 @@ export class InvalidContactRequestError extends Error {
 export async function sendContactRequest(
   gateway: ContactGateway,
   input: ContactRequest,
+  today: Date = new Date(),
 ): Promise<void> {
   const request: ContactRequest = {
     name: input.name.trim(),
+    surname: input.surname.trim(),
     email: input.email.trim(),
-    message: input.message.trim(),
+    country: input.country.trim(),
+    language: input.language.trim(),
+    birthDate: input.birthDate.trim(),
   };
-  const fields = invalidContactFields(request);
+  const fields = invalidContactFields(request, today);
   if (fields.length > 0) throw new InvalidContactRequestError(fields);
   await gateway.send(request);
 }
