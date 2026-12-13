@@ -8,7 +8,7 @@ describe('ContactDomainErrorFilter', () => {
     vi.restoreAllMocks();
   });
 
-  it('answers a missing consent with 400 Bad Request', () => {
+  it('given a ContactConsentRequiredError, when the filter catches it, should answer 400 Bad Request', () => {
     const baseCatch = vi
       .spyOn(BaseExceptionFilter.prototype, 'catch')
       .mockImplementation(() => undefined);

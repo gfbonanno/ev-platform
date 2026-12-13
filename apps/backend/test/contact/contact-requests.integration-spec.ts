@@ -5,7 +5,7 @@ import { createTestApp, TestApp } from '../support/create-test-app.js';
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-describe('POST /contact-requests (e2e)', () => {
+describe('POST /contact-requests (integration)', () => {
   let testApp: TestApp;
   let dataSource: DataSource;
 
@@ -29,7 +29,7 @@ describe('POST /contact-requests (e2e)', () => {
     await testApp.close();
   });
 
-  it('stores a valid request and returns 201 with its id', async () => {
+  it('given a valid form, when it is posted, should return 201 with the id and store a pending row', async () => {
     const response = await testApp
       .http()
       .post('/contact-requests')
@@ -52,7 +52,7 @@ describe('POST /contact-requests (e2e)', () => {
     expect(row.consent_at).toBeInstanceOf(Date);
   });
 
-  it('accepts a request without a phone', async () => {
+  it('given a form without a phone, when it is posted, should return 201 and store it', async () => {
     const { phone: _phone, ...withoutPhone } = aNewContactRequest();
 
     await testApp
@@ -64,7 +64,7 @@ describe('POST /contact-requests (e2e)', () => {
     expect(await countRows()).toBe(1);
   });
 
-  it('normalizes the email before it stores it', async () => {
+  it('given a padded mixed-case email, when it is posted, should store it trimmed and lowercased', async () => {
     const response = await testApp
       .http()
       .post('/contact-requests')
@@ -79,22 +79,30 @@ describe('POST /contact-requests (e2e)', () => {
   });
 
   it.each([
-    ['a missing name', { name: undefined }, 'name'],
-    ['a blank name', { name: '   ' }, 'name'],
-    ['a name over 120 characters', { name: 'a'.repeat(121) }, 'name'],
-    ['a missing email', { email: undefined }, 'email'],
-    ['an invalid email', { email: 'not-an-email' }, 'email'],
-    ['a phone over 32 characters', { phone: '1'.repeat(33) }, 'phone'],
-    ['a missing message', { message: undefined }, 'message'],
+    ['a form with a missing name', { name: undefined }, 'name'],
+    ['a form with a blank name', { name: '   ' }, 'name'],
     [
-      'a message over 5000 characters',
+      'a form with a name over 120 characters',
+      { name: 'a'.repeat(121) },
+      'name',
+    ],
+    ['a form with a missing email', { email: undefined }, 'email'],
+    ['a form with an invalid email', { email: 'not-an-email' }, 'email'],
+    [
+      'a form with a phone over 32 characters',
+      { phone: '1'.repeat(33) },
+      'phone',
+    ],
+    ['a form with a missing message', { message: undefined }, 'message'],
+    [
+      'a form with a message over 5000 characters',
       { message: 'a'.repeat(5001) },
       'message',
     ],
-    ['consent set to false', { consent: false }, 'consent'],
-    ['a missing consent', { consent: undefined }, 'consent'],
+    ['a form with consent set to false', { consent: false }, 'consent'],
+    ['a form without consent', { consent: undefined }, 'consent'],
   ])(
-    'rejects %s with 400 and stores nothing',
+    'given %s, when it is posted, should return 400 and store nothing',
     async (_case, override, field) => {
       const response = await testApp
         .http()
@@ -107,7 +115,7 @@ describe('POST /contact-requests (e2e)', () => {
     },
   );
 
-  it('rejects a body that is not JSON object data', async () => {
+  it('given a body that is not a JSON object, when it is posted, should return 400 and store nothing', async () => {
     await testApp
       .http()
       .post('/contact-requests')
