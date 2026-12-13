@@ -22,9 +22,8 @@ export async function sendContactRequest(
     name: input.name.trim(),
     surname: input.surname.trim(),
     email: input.email.trim(),
-    country: input.country.trim(),
-    language: input.language.trim(),
     birthDate: input.birthDate.trim(),
+    instagram: input.instagram.trim(),
   };
   const fields = invalidContactFields(request, today);
   if (fields.length > 0) throw new InvalidContactRequestError(fields);

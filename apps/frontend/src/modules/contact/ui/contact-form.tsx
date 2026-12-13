@@ -1,22 +1,31 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import {
+  useState,
+  type FormEvent,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui";
 import { InvalidContactRequestError } from "../application/send-contact-request";
 import { isEmailAddress, type ContactRequest } from "../domain/contact-request";
-import type { Option } from "./contact-options";
+import { isInstagramProfile } from "../domain/instagram";
 
 export type ContactFormTexts = {
+  /** Explains the "*" next to the required fields. */
+  requiredNote: string;
   name: string;
   surname: string;
   email: string;
   /** Shown under the email field when its format is wrong. */
   emailInvalid: string;
-  country: string;
-  countryPlaceholder: string;
-  language: string;
   birthDate: string;
+  instagram: string;
+  /** Shown under the Instagram field: what the visitor can write. */
+  instagramHint: string;
+  /** Shown under the Instagram field when it is not a username or a link. */
+  instagramInvalid: string;
   send: string;
   sending: string;
   sent: string;
@@ -26,45 +35,117 @@ export type ContactFormTexts = {
 
 export type ContactFormProps = {
   texts: ContactFormTexts;
-  countries: Option[];
-  languages: Option[];
-  /** The language that the form selects first: the page language. */
-  defaultLanguage: string;
   /** Delivers the request. The form only knows that it can fail. */
   onSend: (request: ContactRequest) => Promise<void>;
 };
 
 type Status = "idle" | "sending" | "sent" | "invalid" | "failed";
 
+/** The fields that the form checks in the browser, with their rule. */
+const CHECKS = {
+  email: isEmailAddress,
+  instagram: isInstagramProfile,
+} satisfies Partial<Record<keyof ContactRequest, (value: string) => boolean>>;
+
+type CheckedField = keyof typeof CHECKS;
+
+const CHECKED_FIELDS: readonly CheckedField[] = ["email", "instagram"];
+
+const NO_ERRORS: Record<CheckedField, boolean> = {
+  email: false,
+  instagram: false,
+};
+
 const labelStyles = "flex flex-col gap-2 font-semibold";
 const fieldStyles =
-  "w-full rounded-sm border-[1.5px] border-line-strong bg-surface-000 px-4 py-3 text-body font-normal text-ink";
+  "w-full rounded-sm border-[1.5px] border-line-strong bg-surface-000 px-4 py-3 text-body font-normal text-ink aria-invalid:border-danger";
+const helpStyles = "text-[15px] leading-5";
 
-const EMAIL_ERROR_ID = "contact-email-error";
+const errorId = (field: CheckedField) => `contact-${field}-error`;
+const INSTAGRAM_HINT_ID = "contact-instagram-hint";
 
 function text(data: FormData, field: keyof ContactRequest): string {
   const value = data.get(field);
   return typeof value === "string" ? value : "";
 }
 
+/**
+ * The label text, with a "*" for the required fields. Screen readers skip
+ * the "*" and announce "required" from the field instead.
+ */
+function LabelText({
+  children,
+  required = false,
+}: {
+  children: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <span>
+      {children}
+      {required && (
+        <span aria-hidden="true" className="text-danger">
+          {" *"}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** The contact form, with its sending, sent and error states. */
-export function ContactForm({
-  texts,
-  countries,
-  languages,
-  defaultLanguage,
-  onSend,
-}: ContactFormProps) {
+export function ContactForm({ texts, onSend }: ContactFormProps) {
   const [status, setStatus] = useState<Status>("idle");
-  const [emailError, setEmailError] = useState(false);
-  const emailRef = useRef<HTMLInputElement>(null);
+  const [errors, setErrors] = useState(NO_ERRORS);
+
+  function showError(field: CheckedField, invalid: boolean) {
+    setErrors((current) => ({ ...current, [field]: invalid }));
+  }
+
+  /**
+   * The props that check a field: when the visitor leaves it, again on each
+   * change once the error shows, and instead of the browser bubble, which is
+   * in the browser language and not in the page language.
+   */
+  function checkedField(
+    field: CheckedField,
+    describedBy: string[] = [],
+  ): InputHTMLAttributes<HTMLInputElement> {
+    const ids = errors[field] ? [...describedBy, errorId(field)] : describedBy;
+    return {
+      name: field,
+      required: true,
+      "aria-invalid": errors[field],
+      "aria-describedby": ids.length > 0 ? ids.join(" ") : undefined,
+      onBlur: (event) => {
+        const value = event.currentTarget.value;
+        if (value !== "") showError(field, !CHECKS[field](value));
+      },
+      onChange: (event) => {
+        if (errors[field]) {
+          showError(field, !CHECKS[field](event.currentTarget.value));
+        }
+      },
+      onInvalid: (event) => {
+        event.preventDefault();
+        showError(field, true);
+      },
+    };
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    if (!isEmailAddress(text(data, "email"))) {
-      setEmailError(true);
-      emailRef.current?.focus();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const wrong = CHECKED_FIELDS.filter(
+      (field) => !CHECKS[field](text(data, field)),
+    );
+    if (wrong.length > 0) {
+      setErrors({
+        email: wrong.includes("email"),
+        instagram: wrong.includes("instagram"),
+      });
+      const first = form.elements.namedItem(wrong[0]);
+      if (first instanceof HTMLElement) first.focus();
       return;
     }
     setStatus("sending");
@@ -73,13 +154,14 @@ export function ContactForm({
         name: text(data, "name"),
         surname: text(data, "surname"),
         email: text(data, "email"),
-        country: text(data, "country"),
-        language: text(data, "language"),
         birthDate: text(data, "birthDate"),
+        instagram: text(data, "instagram"),
       });
       setStatus("sent");
     } catch (error) {
-      setStatus(error instanceof InvalidContactRequestError ? "invalid" : "failed");
+      setStatus(
+        error instanceof InvalidContactRequestError ? "invalid" : "failed",
+      );
     }
   }
 
@@ -93,12 +175,17 @@ export function ContactForm({
 
   const sending = status === "sending";
   const error =
-    status === "invalid" ? texts.invalid : status === "failed" ? texts.failed : null;
+    status === "invalid"
+      ? texts.invalid
+      : status === "failed"
+        ? texts.failed
+        : null;
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-left">
-      <div className="grid gap-5 md:grid-cols-2">
+      <p className={cn(helpStyles, "text-ink-muted")}>{texts.requiredNote}</p>
+      <div className="grid grid-cols-2 gap-4">
         <label className={labelStyles}>
-          {texts.name}
+          <LabelText required>{texts.name}</LabelText>
           <input
             name="name"
             autoComplete="given-name"
@@ -108,7 +195,7 @@ export function ContactForm({
           />
         </label>
         <label className={labelStyles}>
-          {texts.surname}
+          <LabelText required>{texts.surname}</LabelText>
           <input
             name="surname"
             autoComplete="family-name"
@@ -120,94 +207,56 @@ export function ContactForm({
       </div>
       <div className="flex flex-col gap-2">
         <label className={labelStyles}>
-          {texts.email}
+          <LabelText required>{texts.email}</LabelText>
           <input
-            ref={emailRef}
-            name="email"
+            {...checkedField("email")}
             type="email"
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
-            required
             maxLength={254}
-            aria-invalid={emailError}
-            aria-describedby={emailError ? EMAIL_ERROR_ID : undefined}
-            // Check when the visitor leaves the field, and again on each
-            // change once the error shows, so it goes away when fixed.
-            onBlur={(event) => {
-              const value = event.currentTarget.value;
-              if (value !== "") setEmailError(!isEmailAddress(value));
-            }}
-            onChange={(event) => {
-              if (emailError) {
-                setEmailError(!isEmailAddress(event.currentTarget.value));
-              }
-            }}
-            // Show this message instead of the browser bubble, which is in
-            // the browser language and not in the page language.
-            onInvalid={(event) => {
-              event.preventDefault();
-              setEmailError(true);
-            }}
-            className={cn(fieldStyles, "aria-invalid:border-danger")}
+            className={fieldStyles}
           />
         </label>
-        {emailError && (
-          <p id={EMAIL_ERROR_ID} className="text-[15px] leading-5 text-danger">
+        {errors.email && (
+          <p id={errorId("email")} className={cn(helpStyles, "text-danger")}>
             {texts.emailInvalid}
           </p>
         )}
       </div>
       <label className={labelStyles}>
-        {texts.country}
-        <select
-          name="country"
-          autoComplete="country"
-          required
-          defaultValue=""
+        <LabelText>{texts.birthDate}</LabelText>
+        <input
+          name="birthDate"
+          type="date"
+          autoComplete="bday"
+          min="1900-01-01"
           className={fieldStyles}
-        >
-          <option value="" disabled>
-            {texts.countryPlaceholder}
-          </option>
-          {countries.map((country) => (
-            <option key={country.value} value={country.value}>
-              {country.label}
-            </option>
-          ))}
-        </select>
+        />
       </label>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="flex flex-col gap-2">
         <label className={labelStyles}>
-          {texts.language}
-          <select
-            name="language"
-            required
-            defaultValue={defaultLanguage}
-            className={fieldStyles}
-          >
-            {languages.map((language) => (
-              <option
-                key={language.value}
-                value={language.value}
-                lang={language.value}
-              >
-                {language.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={labelStyles}>
-          {texts.birthDate}
+          <LabelText required>{texts.instagram}</LabelText>
           <input
-            name="birthDate"
-            type="date"
-            autoComplete="bday"
-            required
-            min="1900-01-01"
+            {...checkedField("instagram", [INSTAGRAM_HINT_ID])}
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={200}
+            placeholder="@"
             className={fieldStyles}
           />
         </label>
+        <p id={INSTAGRAM_HINT_ID} className={cn(helpStyles, "text-ink-muted")}>
+          {texts.instagramHint}
+        </p>
+        {errors.instagram && (
+          <p
+            id={errorId("instagram")}
+            className={cn(helpStyles, "text-danger")}
+          >
+            {texts.instagramInvalid}
+          </p>
+        )}
       </div>
       {error !== null && (
         <p role="alert" className="text-body text-danger">
